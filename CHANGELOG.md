@@ -13,6 +13,7 @@ what is confirmed. Bosch and Siemens are completely untested on hardware.
 - **Installation in the browser** with the web flasher, or with a ready-made file through ESPHome Web. The configuration for the ESPHome Builder is included as well.
 - **Guided setup** in the device's own hotspot: Wi-Fi, web password, with or without Home Assistant.
 - **Web interface** in English and German, with login: time left, cycle, programme, options, error codes, live bus monitor and system. Works without Home Assistant and without internet.
+- **Door lock** is shown for the whole wash (bit `01`, checked with one complete wash of an AEG L6FB4047EP).
 - **Programme names** can be entered and saved on the device. A wrong format is rejected with a note in the device status.
 - **Updates over Wi-Fi** through the web interface or the ESPHome Builder.
 - **Bluetooth proxy** for Home Assistant, off by default.

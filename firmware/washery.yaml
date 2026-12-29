@@ -1421,9 +1421,12 @@ interval:
               } else {
                 // Tür offen: je nach Modell Bit 0x02 oder 0x08 (0x08 an einer
                 // AEG L6FB4047EP beobachtet). Im Zweifel gilt die Tür als offen,
-                // das sperrt den Fernstart.
-                schalter(id(tuer_offen), d[5] & 0x0A);
-                schalter(id(tuer_verriegelt), d[5] & 0x10);
+                // das sperrt den Fernstart. Dort ist 0x02 zusammen mit 0x01 weniger als
+                // eine Sekunde beim Ver- und Entriegeln gesetzt, dann bleibt der Wert.
+                if ((d[5] & 0x0B) != 0x03) schalter(id(tuer_offen), d[5] & 0x0A);
+                // Verriegelt: an der L6FB4047EP ist 0x01 den ganzen Waschgang gesetzt,
+                // 0x10 nur die ersten Minuten.
+                schalter(id(tuer_verriegelt), d[5] & 0x11);
               }
             } else if (d[0] == 0x50 && len >= 13) {  // Einstellungen
               text(id(einstellungen_roh), roh);

@@ -68,9 +68,16 @@ EINSCHALTEN = [
 FAELLE = [
     ("Bereit, Tür offen", zustand(1, tuer=0x02), {"zustand": "Bereit", "phase": "-", "tuer_offen": 1, "tuer_verriegelt": 0, "fortschritt": "nan"}),
     ("Tür zu", zustand(1), {"tuer_offen": 0, "tuer_verriegelt": 0}),
-    # Diese beiden Nachrichten stammen von einer AEG L6FB4047EP
+    # Diese Nachrichten stammen von einer AEG L6FB4047EP
     ("AEG L6FB4047EP, Tür offen", list(bytes.fromhex("C92A2109520001000008004000D0")), {"zustand": "Bereit", "tuer_offen": 1, "tuer_verriegelt": 0}),
     ("AEG L6FB4047EP, Tür zu", list(bytes.fromhex("C92A2109520001000000004000D8")), {"zustand": "Bereit", "tuer_offen": 0, "tuer_verriegelt": 0}),
+    ("AEG L6FB4047EP, verriegelt gerade", list(bytes.fromhex("C92A21095200020280130040004A")), {"zustand": "Läuft", "phase": "Waschen", "tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, erste Minuten", list(bytes.fromhex("C92A21095200020280150040004C")), {"tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, später im Waschgang", list(bytes.fromhex("C92A2109520002020001004000D8")), {"zustand": "Läuft", "tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, Spülen", list(bytes.fromhex("C92A2109520002030025004000FD")), {"phase": "Spülen", "tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, noch verriegelt", list(bytes.fromhex("C92A2109520006040005004000DE")), {"zustand": "Tür wird entriegelt", "tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, entriegelt gerade", list(bytes.fromhex("C92A2109520006040003004000D8")), {"tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, Fertig", list(bytes.fromhex("C92A2109520003000000004000DA")), {"zustand": "Fertig", "phase": "-", "tuer_offen": 0, "tuer_verriegelt": 0, "fortschritt": 100}),
     ("Programm 2", programm(2, 60, 28, 0x14, 0x80), {"programm": "Koch/Bunt", "programm_nr": 2, "temperatur": 60, "drehzahl": 1400, "flecken": 1, "extra_spuelen": 1, "leichtbuegeln": 0, "soft_plus": 0, "vorwaesche": 1}),
     ("Programm 12, nicht mit 2 verwechselt", programm(12, 30, 16, 0x21), {"programm": "Wolle", "programm_nr": 12, "leichtbuegeln": 1, "soft_plus": 1, "vorwaesche": 0}),
     ("Programm ohne Namen", programm(7), {"programm": "Programm 7"}),
