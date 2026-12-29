@@ -11,22 +11,27 @@ Selbst im gleichen Modell kann eine andere Platine stecken. Immer [selbst messen
 
 ## AEG L6FB4047EP
 
-**An der Maschine bestätigt:**
+**An der Maschine bestätigt**, mit einem ganzen Waschgang (Pflegeleicht, rund 2 Stunden):
 
-- Zustand: Bereit, Läuft, Aus
-- Phase: Waschen
+- Zustand: Bereit, Läuft, Tür wird entriegelt, Fertig, Aus
+- Phasen: Waschen, Spülen, Schleudern
 - Restzeit und Fortschritt
 - Programmnummer, Temperatur, Drehzahl
-- Tür offen oder zu (Bit `08` der Nachricht `52`), Tür verriegelt (Bit `10`)
+- Tür offen oder zu (Bit `08` im sechsten Datenbyte der Nachricht `52`), Tür verriegelt (Bit `01` im selben Byte, vom Start
+  bis zum Entriegeln)
 - Waschgänge, Betriebsstunden, letzter Fehlercode
 
 **Noch nicht bestätigt:**
 
-- Phasen Spülen und Schleudern, Zustand "Fertig" und das Ende eines Waschgangs
+- Andere Programme als Pflegeleicht über einen ganzen Waschgang
 - Pause, Startzeitvorwahl, Vorwäsche und andere Zusatzfunktionen, ein aktueller Fehler
 - [Bluetooth-Proxy](funktionen.md#bluetooth-proxy) in der Maschine und [Fernstart](fernstart.md)
 
-**Gut zu wissen:** Ausgeschaltet und im Energiesparen nimmt die Maschine Washery den Strom. Ein
+**Gut zu wissen:** "Fertig" stand nur 9 Sekunden da, dann schaltete sich die Maschine aus, und rund zwei Minuten später war
+Washery ohne Strom. Eine Fertig-Meldung sollte deshalb auf den Wechsel zu "Fertig" reagieren, so wie der
+[Blueprint](einrichtung.md#in-home-assistant-hinzufügen-optional), und den Zustand nicht erst später abfragen.
+
+Ausgeschaltet und im Energiesparen nimmt die Maschine Washery den Strom. Ein
 [Blueprint](einrichtung.md#zustand-mit-aus) zeigt in Home Assistant dann "Aus" statt "nicht verfügbar". Für
 Updates siehe [Wenn die Maschine aus ist](hardware.md#wenn-die-maschine-aus-ist).
 
