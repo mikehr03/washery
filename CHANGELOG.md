@@ -13,10 +13,12 @@ what is confirmed. Bosch and Siemens are completely untested on hardware.
 - **Installation in the browser** with the web flasher, or with a ready-made file through ESPHome Web. The configuration for the ESPHome Builder is included as well.
 - **Guided setup** in the device's own hotspot: Wi-Fi, web password, with or without Home Assistant.
 - **Web interface** in English and German, with login: time left, cycle, programme, options, error codes, live bus monitor and system. Works without Home Assistant and without internet.
-- **Programme names** can be entered and saved on the device.
+- **Door lock** is shown for the whole wash (bit `01`, checked with one complete wash of an AEG L6FB4047EP).
+- **Programme names** can be entered and saved on the device. A wrong format is rejected with a note in the device status.
 - **Updates over Wi-Fi** through the web interface or the ESPHome Builder.
 - **Bluetooth proxy** for Home Assistant, off by default.
-- **Blueprint** for Home Assistant: alert when the laundry is done, with a reminder.
+- **Blueprint** for Home Assistant: alert when the laundry is done, with a reminder. No reminder if Washery loses power with the
+  machine, because it cannot see the door then.
 - **State blueprint** for Home Assistant: a sensor that shows "Aus" (off) instead of "unavailable" when Washery loses power together with the machine.
 - **Enclosure** in two printed parts, installed in an AEG L6FB4047EP.
 - **Tested machines** with the programme numbers of the AEG L6FB4047EP.

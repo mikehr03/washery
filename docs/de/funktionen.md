@@ -29,6 +29,9 @@ Die Maschine sendet nur Nummern, und die sind je Modell verschieden.
 2. Namen daneben eintragen und auf "Auf dem Gerät speichern" tippen. Sie gelten dann überall, auch in Home Assistant, und
    bleiben nach Neustart und Update erhalten. Zusammen passen rund 250 Zeichen.
 
+In Home Assistant lassen sie sich auch in die Entität "Programmnamen" schreiben, als `1=Name;2=Name`. Stimmt das Format
+nicht, bleiben die alten Namen, und der "Gerätestatus" sagt es.
+
 Die Nummern der AEG L6FB4047EP stehen unter [getestete Maschinen](getestete-maschinen.md#programmnummern).
 
 ## Weboberfläche
@@ -50,6 +53,8 @@ Die Seite kommt komplett vom Gerät und lädt nichts aus dem Internet.
 - **Sparsam:** Live-Daten überträgt das Gerät nur, solange die Seite offen und sichtbar ist.
 - **Vorschau ohne Gerät:** [Weboberfläche](../demo/index.html) und [Einrichtung](../demo/einrichtung.html) mit erfundenen
   Werten. GitHub zeigt dort nur den Quelltext, zum Ansehen herunterladen und im Browser öffnen.
+- **Rohdaten in Home Assistant:** Die Entitäten "Zustand Rohdaten" und "Einstellungen Rohdaten" sind ab Werk deaktiviert,
+  weil sie sich beim Waschen alle paar Sekunden ändern.
 - **Anpassen:** Quellen sind `firmware/web/index.html` und `firmware/web/einrichtung.html`, die englischen Texte stehen
   jeweils in `EN` und `MUSTER`. Danach `python3 firmware/web/einbauen.py` ausführen. Symbole: Material Design Icons
   (Apache 2.0).

@@ -68,9 +68,16 @@ EINSCHALTEN = [
 FAELLE = [
     ("Bereit, Tür offen", zustand(1, tuer=0x02), {"zustand": "Bereit", "phase": "-", "tuer_offen": 1, "tuer_verriegelt": 0, "fortschritt": "nan"}),
     ("Tür zu", zustand(1), {"tuer_offen": 0, "tuer_verriegelt": 0}),
-    # Diese beiden Nachrichten stammen von einer AEG L6FB4047EP
+    # Diese Nachrichten stammen von einer AEG L6FB4047EP
     ("AEG L6FB4047EP, Tür offen", list(bytes.fromhex("C92A2109520001000008004000D0")), {"zustand": "Bereit", "tuer_offen": 1, "tuer_verriegelt": 0}),
     ("AEG L6FB4047EP, Tür zu", list(bytes.fromhex("C92A2109520001000000004000D8")), {"zustand": "Bereit", "tuer_offen": 0, "tuer_verriegelt": 0}),
+    ("AEG L6FB4047EP, verriegelt gerade", list(bytes.fromhex("C92A21095200020280130040004A")), {"zustand": "Läuft", "phase": "Waschen", "tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, erste Minuten", list(bytes.fromhex("C92A21095200020280150040004C")), {"tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, später im Waschgang", list(bytes.fromhex("C92A2109520002020001004000D8")), {"zustand": "Läuft", "tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, Spülen", list(bytes.fromhex("C92A2109520002030025004000FD")), {"phase": "Spülen", "tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, noch verriegelt", list(bytes.fromhex("C92A2109520006040005004000DE")), {"zustand": "Tür wird entriegelt", "tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, entriegelt gerade", list(bytes.fromhex("C92A2109520006040003004000D8")), {"tuer_offen": 0, "tuer_verriegelt": 1}),
+    ("AEG L6FB4047EP, Fertig", list(bytes.fromhex("C92A2109520003000000004000DA")), {"zustand": "Fertig", "phase": "-", "tuer_offen": 0, "tuer_verriegelt": 0, "fortschritt": 100}),
     ("Programm 2", programm(2, 60, 28, 0x14, 0x80), {"programm": "Koch/Bunt", "programm_nr": 2, "temperatur": 60, "drehzahl": 1400, "flecken": 1, "extra_spuelen": 1, "leichtbuegeln": 0, "soft_plus": 0, "vorwaesche": 1}),
     ("Programm 12, nicht mit 2 verwechselt", programm(12, 30, 16, 0x21), {"programm": "Wolle", "programm_nr": 12, "leichtbuegeln": 1, "soft_plus": 1, "vorwaesche": 0}),
     ("Programm ohne Namen", programm(7), {"programm": "Programm 7"}),
@@ -169,6 +176,7 @@ umstellen = re.sub(r"static const uint32_t BAUD.*?flush_input\(\);", "", skript(
 setzen = skript("protokoll_setzen").replace("${bus_umschalten}", "true").replace("id(protokoll_auswahl).update();", "").replace("id(buserkennung).update();", "")
 code += "struct Umstellen { void execute(int neu) {\n" + umstellen + "\n} } um_, *bus_einstellen_z = &um_;\n"
 code += "void protokoll_setzen(std::string neu) {\n" + setzen + "\n}\n"
+code += "bool nf_, *namen_falsch_z = &nf_;\nvoid namen_speichern(std::string neu) {\n" + skript("namen_speichern").replace("id(programmnamen_text).update();", "") + "\n}\n"
 code += "void schritt() {\n" + lambda_ + "\n}\nint main() {\n"
 # Auf der Webseite gespeicherte Namen haben Vorrang (am Ende geprüft)
 for name, daten, _ in FAELLE:
@@ -244,7 +252,23 @@ with tempfile.TemporaryDirectory() as ordner:
     ausgabe = ausfuehren(ordner, "t", code).splitlines()
     gesendet = [ausfuehren(ordner, f"s{i}", sender_code(*fall[1:4])) for i, fall in enumerate(SENDEN)]
 
+# Programmnamen: (gesendet, danach gespeichert, abgelehnt)
+NAMEN = [
+    ("1=Baumwolle;2=Eco 40-60", "1=Baumwolle;2=Eco 40-60", 0),
+    (" 01 = Baumwolle ; 2=Wolle / Seide; ", "1=Baumwolle;2=Wolle / Seide", 0),
+    ("0=Aus;14=20 Minuten - 3KG", "0=Aus;14=20 Minuten - 3KG", 0),
+    ("", "", 0),
+    ("Baumwolle", "alt", 1), ("1=Baumwolle;Eco", "alt", 1), ("1=", "alt", 1), ("=Eco", "alt", 1), ("eins=Eco", "alt", 1), ("1000=Eco", "alt", 1),
+]
+namen_code = kopf + "int main() {\n" + "".join(f'  pn_ = "alt"; namen_speichern("{n}"); printf("%s\\x1f%d\\n", pn_.c_str(), nf_);\n' for n, _, _ in NAMEN) + "}\n"
+with tempfile.TemporaryDirectory() as ordner:
+    gespeichert = ausfuehren(ordner, "n", namen_code).splitlines()
+
 fehler = 0
+for (n, soll, abgelehnt), zeile in zip(NAMEN, gespeichert, strict=True):
+    gut = zeile == f"{soll}\x1f{abgelehnt}"
+    fehler += not gut
+    print("ok    " if gut else "FEHLER", f'Programmnamen "{n}"', "" if gut else zeile)
 for (name, _, soll), zeile in zip(FAELLE, ausgabe, strict=True):
     ist = dict(zip(TEXT + ZAHL + GANZ + JA_NEIN, zeile.split("\x1f")))
     falsch = {k: (ist[k], v) for k, v in soll.items() if ist[k] != str(v)}

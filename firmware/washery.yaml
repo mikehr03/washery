@@ -34,6 +34,7 @@
 
 # Nur dieser Block muss an die eigene Umgebung angepasst werden (dazu die Secrets).
 substitutions:
+  version: "0.9.0"  # wie im CHANGELOG, nicht ändern
   geraetename: washery  # auch die Adresse der Webseite: http://washery.local/
   anzeigename: Washery  # z. B. "Waschmaschine"
   # Hotspot für die Einrichtung. Er öffnet sich ohne eingetragenes WLAN sofort,
@@ -264,7 +265,7 @@ esphome:
             'Kein Fehler gemeldet':'No error reported','Zähler':'Counter','Waschgänge':'Wash cycles','insgesamt':'in total','Betriebsstunden':'Operating hours','OK':'OK','Keiner':'None','liegt gerade an':'active right now','Früher':'Earlier','Letzter Fehler':'Last error','noch keiner gelesen':'none read yet',
             'Fehlercodes':'Error codes','Es kommt zu wenig Wasser.':'Not enough water is coming in.','Wasserhahn, Zulaufschlauch und Sieb prüfen.':'Check the tap, inlet hose and filter.','Das Wasser läuft nicht ab.':'The water does not drain.','Pumpensieb und Ablaufschlauch prüfen.':'Check the pump filter and drain hose.','Störung am Wasserdruck-Sensor.':'Water pressure sensor fault.','Meist ein Fall für den Kundendienst.':'Usually needs a service engineer.','Die Tür ist nicht richtig zu.':'The door is not closed properly.','Tür öffnen, Wäsche aus dem Rand nehmen, fest schließen.':'Open the door, clear laundry from the edge and close it firmly.','Störung am Motor.':'Motor fault.','Störung an der Heizung.':'Heating fault.','Störung in der Elektronik.':'Electronics fault.','Maschine aus- und wieder einschalten. Bleibt der Fehler, Kundendienst rufen.':'Switch the machine off and on again. If the error stays, call service.','Wasser ausgelaufen oder zu viel Schaum.':'Water leak or too much foam.','Wasserhahn zudrehen und auf Wasser im Boden achten.':'Close the tap and look for water in the base.','Dieser Code ist hier nicht bekannt.':'This code is not known here.','In der Bedienungsanleitung nachsehen.':'Look it up in the manual.',
             'Programmnamen':'Programme names','Auf dem Gerät speichern':'Save to device','Gespeichert':'Saved','Speichert':'Saving','Gespeichert. Die Namen gelten jetzt auch in Home Assistant.':'Saved. The names now also apply in Home Assistant.','Die Namen sind zusammen zu lang. Bitte kürzen.':'The names are too long in total. Please shorten them.','Die Namen gelten nach dem Speichern auf jedem Gerät und in Home Assistant.':'Once saved, the names apply on every device and in Home Assistant.','Web-Passwort':'Web password','Neues Passwort':'New password','Neues Passwort wiederholen':'Repeat new password','8 bis 63 Zeichen. Danach fragt der Browser neu nach der Anmeldung, der Benutzer bleibt admin.':'8 to 63 characters. The browser will then ask you to sign in again, the user is still admin.','Zurücksetzen':'Reset','Passwort speichern':'Save password','Die beiden Passwörter sind verschieden.':'The two passwords do not match.','Bitte 8 bis 63 Zeichen eingeben.':'Please enter 8 to 63 characters.','Gespeichert. Melde dich beim nächsten Aufruf mit dem neuen Passwort an.':'Saved. Sign in with the new password next time.','Nicht gespeichert, das Gerät hat nicht geantwortet.':'Not saved, the device did not respond.','Web-Passwort zurücksetzen?':'Reset web password?','Danach gilt wieder das öffentlich bekannte Werkspasswort.':'The publicly known factory password then applies again.','Web-Passwort zurücksetzen':'Reset web password',
-            'Funk':'Radio','Bluetooth-Proxy':'Bluetooth proxy','Leitet Bluetooth-Geräte in der Nähe an Home Assistant weiter.':'Forwards nearby Bluetooth devices to Home Assistant.','Status':'Status','Gerätestatus':'Device status','Hinweis vorhanden':'Note available','Arbeitsspeicher knapp: Bluetooth-Proxy ausschalten':'Low on RAM: turn off the Bluetooth proxy','Werkspasswort der Weboberfläche ändern':'Change the factory web password',
+            'Funk':'Radio','Bluetooth-Proxy':'Bluetooth proxy','Leitet Bluetooth-Geräte in der Nähe an Home Assistant weiter.':'Forwards nearby Bluetooth devices to Home Assistant.','Status':'Status','Gerätestatus':'Device status','Hinweis vorhanden':'Note available','Arbeitsspeicher knapp: Bluetooth-Proxy ausschalten':'Low on RAM: turn off the Bluetooth proxy','Programmnamen nicht gespeichert, Format: 1=Name;2=Name':'Programme names not saved, format: 1=Name;2=Name','Werkspasswort der Weboberfläche ändern':'Change the factory web password',
             'Letzter Neustart':'Last restart','Strom eingeschaltet':'Power on','Unterspannung':'Low voltage','Absturz':'Crash','Neustart':'Restart','Firmware-Update':'Firmware update','Washery steht unter GPL-3.0, ohne Gewähr. Quelltext und Lizenzen: github.com/mikehr03/washery':'Washery is licensed under the GPL-3.0, without warranty. Source and licenses: github.com/mikehr03/washery','Datei auswählen':'Choose file','Installieren':'Install','Neue Firmware installieren?':'Install new firmware?','Washery startet danach neu. Am besten nicht während eines Waschgangs. Einstellungen und WLAN bleiben erhalten.':'Washery restarts afterwards. Best not during a wash. Settings and Wi-Fi are kept.','Die Datei endet auf .ota.bin und liegt beim neuesten Release auf GitHub. Sie muss zur Platine passen.':'The file ends in .ota.bin and is part of the latest release on GitHub. It has to match the board.','Bitte die Datei nehmen, die auf .ota.bin endet.':'Please use the file that ends in .ota.bin.','Wird übertragen. Bitte warten und die Seite offen lassen.':'Uploading. Please wait and keep this page open.','Installiert. Washery startet neu.':'Installed. Washery is restarting.','Nicht installiert. Bitte noch einmal versuchen.':'Not installed. Please try again.','Lege zuerst ein eigenes Web-Passwort fest.':'Set your own web password first.',
             'Jetzt starten':'Start now','Waschgang jetzt starten?':'Start the wash now?','Die eingestellte Startzeit entfällt, und die Maschine beginnt sofort.':'The delayed start is cancelled and the machine begins right away.','Fernstart':'Remote start','Erst an der Maschine eine Startzeit einstellen':'Set a delayed start on the machine first','Startzeit vorziehen':'Start earlier','Wird gesendet':'Sending','Gestartet':'Started','Gesperrt: Startbefehl noch nicht aufgenommen':'Locked: start command not recorded yet','Gesperrt: Startbefehl nicht erlaubt':'Locked: start command not allowed','Nicht gesendet: erst an der Maschine eine Startzeit einstellen':'Not sent: set a delayed start on the machine first','Nicht gesendet: Tür offen oder Fehler':'Not sent: door open or error','Nicht gesendet: Leitung ist belegt':'Not sent: line is busy','Keine Antwort, bitte an der Maschine nachsehen':'No reply, please check the machine','Nicht gestartet, bitte an der Maschine nachsehen':'Not started, please check the machine','Die Maschine sendet nur Nummern. Dreh das Programmrad langsam durch, jede Nummer erscheint dann hier. Trag den Namen daneben ein.':'The machine only sends numbers. Turn the programme dial slowly and each number will appear here. Enter its name next to it.','Name am Programmrad':'Name on the dial','Noch keine Nummer gelesen.':'No number read yet.',
             'Die Maschine wird mitgelesen':'Listening to the machine','Es kommt etwas an, aber nichts Lesbares':'Something arrives, but nothing readable','Der Bus ist still':'The bus is silent','Verbunden':'Connected','Getrennt':'Disconnected','Ja':'Yes','Nein':'No','Verbindung':'Connection','nur mitlesen, nie senden':'listens only, never sends','liest mit, Fernstart eingebaut':'listens, remote start fitted','Je Minute':'Per minute','je Minute':'per minute','Nachrichten':'Messages','mit gültiger Prüfsumme':'with a valid checksum','Bytes':'Bytes','alles, was ankommt':'everything that arrives','WLAN':'Wi-Fi','am Einbauort':'where it is installed','Gut':'Good','Mittel':'Fair','Schwach':'Weak',
@@ -275,7 +276,7 @@ esphome:
             'Verlauf seit dem Öffnen':'History since opening','Der Verlauf beginnt mit dem Öffnen der Seite.':'The history starts when you open this page.','Ältere Werte findest du in Home Assistant.':'You can find older values in Home Assistant.',
             'Alles in Ordnung':'All good','Laufzeit':'Uptime','seit dem letzten Start':'since the last start','Speicher':'Memory','Frei':'Free','Arbeitsspeicher':'RAM','Maschine verbunden':'Machine connected','Gerät':'Device','Name':'Name','IP-Adresse':'IP address','Firmware':'Firmware','Aktionen':'Actions','Neu starten':'Restart','Safe Mode':'Safe mode','Technik':'Technical','Alle Messwerte':'All readings','Protokoll':'Log','an':'on','aus':'off',
             'Washery neu starten?':'Restart Washery?','Die Waschmaschine läuft normal weiter. Die Werte sind nach etwa einer Minute wieder da.':'The washing machine keeps running normally. Values return after about a minute.','Im Safe Mode starten?':'Start in safe mode?','Das Gerät liest dann nicht mit und nimmt nur neue Firmware an. Nach einigen Minuten startet es wieder normal.':'The device will not listen and only accepts new firmware. After a few minutes it starts normally again.','Safe Mode starten':'Start safe mode','Das hat nicht geklappt':'That did not work','Das Gerät hat nicht geantwortet. Prüfe die Verbindung und versuche es noch einmal.':'The device did not respond. Check the connection and try again.',
-            'Programmnummer':'Programme number','Temperatur eingestellt':'Selected temperature','Schleuderdrehzahl eingestellt':'Selected spin speed','Letzter Fehlercode':'Last error code','Phase':'Phase','Tür verriegelt':'Door locked','Bus verbunden':'Bus connected','Bus Bytes je Minute':'Bus bytes per minute','Bus gültige Nachrichten je Minute':'Valid bus messages per minute','Zustand Rohdaten':'State, raw data','Einstellungen Rohdaten':'Settings, raw data','WLAN-Signal':'Wi-Fi signal','Freier Arbeitsspeicher':'Free RAM','ESPHome Version':'ESPHome version'
+            'Programmnummer':'Programme number','Temperatur eingestellt':'Selected temperature','Schleuderdrehzahl eingestellt':'Selected spin speed','Letzter Fehlercode':'Last error code','Phase':'Phase','Tür verriegelt':'Door locked','Bus verbunden':'Bus connected','Bus Bytes je Minute':'Bus bytes per minute','Bus gültige Nachrichten je Minute':'Valid bus messages per minute','Zustand Rohdaten':'State, raw data','Einstellungen Rohdaten':'Settings, raw data','WLAN-Signal':'Wi-Fi signal','Freier Arbeitsspeicher':'Free RAM','ESPHome Version':'ESPHome version','Washery Version':'Washery version'
             };
             const MUSTER=[
             [/Fehler (E[0-9A-F]+): (.*)/,m=>'Error '+m[1]+': '+U(m[2])],
@@ -540,7 +541,7 @@ esphome:
             alle('[data-protokoll]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.protokoll===wahl());b.disabled=!online});
             el('[data-passwort]').hidden=!E['text/Web-Passwort'];el('[data-update]').hidden=!otaDa;
             const bt=E['switch/Bluetooth-Proxy'],bs=el('[data-schalter]');el('[data-funk]').hidden=!bt;if(bt&&!bs.laeuft)bs.checked=bt.value===true||bt.state==='ON';bs.disabled=!online;
-            bau('geraet',[['Status',g.split('; ').join(' · '),1],['Maschine',text('Buserkennung'),1],['Name',titel],['Platine',platine],['WLAN',text('WLAN')],['IP-Adresse',text('IP-Adresse')],['Firmware',text('ESPHome Version')]].filter(x=>x[1]).map(x=>'<div><span>'+x[0]+'</span><b'+(x[2]?'':' data-fest')+'>'+esc(x[1])+'</b></div>').join(''));
+            bau('geraet',[['Status',g.split('; ').join(' · '),1],['Maschine',text('Buserkennung'),1],['Name',titel],['Platine',platine],['WLAN',text('WLAN')],['IP-Adresse',text('IP-Adresse')],['Washery Version',text('Washery Version')],['ESPHome Version',text('ESPHome Version')]].filter(x=>x[1]).map(x=>'<div><span>'+x[0]+'</span><b'+(x[2]?'':' data-fest')+'>'+esc(x[1])+'</b></div>').join(''));
             if(el('[data-alle]').open)setze(el('[data-alle] .liste'),Object.values(E).filter(e=>/sensor/.test(e.domain)).sort((x,y)=>U(x.name).localeCompare(U(y.name),sprache)).map(e=>'<div><span>'+esc(e.name)+'</span><b>'+esc(e.state==='NA'||e.state==null||e.state===''?'–':e.state==='ON'?'an':e.state==='OFF'?'aus':e.domain==='sensor'?(sprache==='de'?e.state.replace('.',','):e.state):e.state)+'</b></div>').join(''));
             const p=el('[data-log] pre');if(el('[data-log]').open&&p.zahl!==protokoll.n){p.zahl=protokoll.n;const u=p.scrollTop+p.clientHeight>p.scrollHeight-30;p.textContent=protokoll.join('\n');if(u)p.scrollTop=p.scrollHeight}
             }
@@ -1227,6 +1228,10 @@ globals:
     type: std::string
     restore_value: true
     max_restore_data_length: 250
+  # Zuletzt gesendete Programmnamen hatten das falsche Format und wurden nicht gespeichert.
+  - id: namen_falsch
+    type: bool
+    initial_value: "false"
   # Auf der Webseite gewähltes Protokoll: macs, dbus, keins oder leer = Vorgabe von oben.
   - id: protokoll_eigen
     type: std::string
@@ -1416,9 +1421,12 @@ interval:
               } else {
                 // Tür offen: je nach Modell Bit 0x02 oder 0x08 (0x08 an einer
                 // AEG L6FB4047EP beobachtet). Im Zweifel gilt die Tür als offen,
-                // das sperrt den Fernstart.
-                schalter(id(tuer_offen), d[5] & 0x0A);
-                schalter(id(tuer_verriegelt), d[5] & 0x10);
+                // das sperrt den Fernstart. Dort ist 0x02 zusammen mit 0x01 weniger als
+                // eine Sekunde beim Ver- und Entriegeln gesetzt, dann bleibt der Wert.
+                if ((d[5] & 0x0B) != 0x03) schalter(id(tuer_offen), d[5] & 0x0A);
+                // Verriegelt: an der L6FB4047EP ist 0x01 den ganzen Waschgang gesetzt,
+                // 0x10 nur die ersten Minuten.
+                schalter(id(tuer_verriegelt), d[5] & 0x11);
               }
             } else if (d[0] == 0x50 && len >= 13) {  // Einstellungen
               text(id(einstellungen_roh), roh);
@@ -1717,6 +1725,41 @@ script:
                    eigen.empty() ? "${web_werkspasswort}" : eigen.c_str());
           web_server_base::global_web_server_base->set_auth_password(passwort);
 
+  # Programmnamen prüfen, ordnen und sofort dauerhaft speichern. Passt das Format nicht,
+  # bleiben die bisherigen Namen, und der Gerätestatus sagt, was falsch war.
+  - id: namen_speichern
+    mode: restart
+    parameters:
+      neu: string
+    then:
+      - lambda: |-
+          auto kuerzen = [](const std::string &s) {
+            const size_t von = s.find_first_not_of(" \t"), bis = s.find_last_not_of(" \t");
+            return von == std::string::npos ? std::string() : s.substr(von, bis - von + 1);
+          };
+          std::string sauber;
+          bool gut = true;
+          for (size_t ab = 0; ab < neu.size() && gut;) {
+            const size_t ende = std::min(neu.find(';', ab), neu.size());
+            const std::string teil = kuerzen(neu.substr(ab, ende - ab));
+            ab = ende + 1;
+            if (teil.empty()) continue;
+            const size_t gleich = std::min(teil.find('='), teil.size());
+            std::string nr = kuerzen(teil.substr(0, gleich));
+            const std::string name = gleich < teil.size() ? kuerzen(teil.substr(gleich + 1)) : "";
+            gut = !nr.empty() && nr.size() <= 3 && nr.find_first_not_of("0123456789") == std::string::npos && !name.empty();
+            while (nr.size() > 1 && nr[0] == '0') nr.erase(0, 1);
+            if (gut) sauber += (sauber.empty() ? "" : ";") + nr + "=" + name;
+          }
+          id(namen_falsch) = !gut;
+          if (gut) {
+            id(programmnamen_eigen) = sauber;
+            id(benennen) = true;
+          }
+          id(programmnamen_text).update();
+      - delay: 2s
+      - lambda: 'global_preferences->sync();'
+
   # Sofort dauerhaft speichern, falls gleich der Strom weg ist.
   - id: web_passwort_speichern
     mode: restart
@@ -1740,6 +1783,7 @@ text:
       - script.execute: web_passwort_speichern
   - platform: template
     name: Programmnamen
+    id: programmnamen_text
     icon: mdi:format-list-text
     entity_category: config
     mode: text
@@ -1747,9 +1791,7 @@ text:
     lambda: 'return id(programmnamen_eigen).empty() ? std::string("${programmnamen}") : id(programmnamen_eigen);'
     update_interval: 10s
     set_action:
-      - lambda: |-
-          id(programmnamen_eigen) = x;
-          id(benennen) = true;
+      - lambda: 'id(namen_speichern).execute(x);'
 
 select:
   - platform: template
@@ -1791,6 +1833,7 @@ text_sensor:
       if (id(buserkennung).state.rfind("Passt nicht", 0) == 0) dazu("Gewählter Hersteller passt nicht zur Maschine");
       if (id(freier_speicher).state < 25.0f)
         dazu("Arbeitsspeicher knapp: Bluetooth-Proxy ausschalten");
+      if (id(namen_falsch)) dazu("Programmnamen nicht gespeichert, Format: 1=Name;2=Name");
       if (id(web_passwort_eigen).empty()) dazu("Werkspasswort der Weboberfläche ändern");
       if (text.empty()) return {"OK"};
       return text;
@@ -1849,6 +1892,12 @@ text_sensor:
     icon: mdi:history
     entity_category: diagnostic
     update_interval: never
+  - platform: template
+    name: Washery Version
+    icon: mdi:tag-outline
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: 'return {"${version}"};'
   - platform: version
     name: ESPHome Version
     hide_timestamp: true
@@ -1860,15 +1909,18 @@ text_sensor:
     ssid:
       name: WLAN
       entity_category: diagnostic
+  # Ändern sich beim Waschen alle paar Sekunden, deshalb in Home Assistant ab Werk aus.
   - platform: template
     id: zustand_roh
     name: Zustand Rohdaten
     entity_category: diagnostic
+    disabled_by_default: true
     update_interval: never
   - platform: template
     id: einstellungen_roh
     name: Einstellungen Rohdaten
     entity_category: diagnostic
+    disabled_by_default: true
     update_interval: never
 
 sensor:

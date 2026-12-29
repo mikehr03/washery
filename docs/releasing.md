@@ -15,7 +15,7 @@ force pushes and deletion are blocked. No second person has to approve. This als
 
 With a new version of ESPHome or ESP-IDF, adjust the versions in `THIRD-PARTY-NOTICES.md` and the texts in `licenses/`.
 
-1. Add a section `## 1.1.0 – 2027-01-31` to `CHANGELOG.md` and merge it.
+1. Add a section `## 1.1.0 – 2027-01-31` to `CHANGELOG.md`, set the same `version` in `firmware/washery.yaml` and merge it.
 2. Publish a release with the tag `v1.1.0` on `main` on GitHub. Leave "Set as a pre-release" off, also for beta versions
    (0.x), otherwise the web flasher and the "latest release" links do not find it.
 3. GitHub builds the firmware for all boards, attaches the files to the release and then updates the

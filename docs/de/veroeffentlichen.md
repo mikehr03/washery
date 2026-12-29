@@ -19,7 +19,7 @@ GitHub Pro).
 Bei einer neuen Version von ESPHome oder ESP-IDF die Versionen in `THIRD-PARTY-NOTICES.md` und die Texte in `licenses/`
 anpassen.
 
-1. In `CHANGELOG.md` einen Abschnitt `## 1.1.0 – 2027-01-31` anlegen und mergen.
+1. In `CHANGELOG.md` einen Abschnitt `## 1.1.0 – 2027-01-31` anlegen, dieselbe `version` in `firmware/washery.yaml` eintragen und mergen.
 2. Auf GitHub ein Release mit dem Tag `v1.1.0` auf `main` veröffentlichen. "Set as a pre-release" nicht ankreuzen, auch
    nicht bei Beta-Versionen (0.x), sonst finden der Web-Flasher und die Links auf das neueste Release es nicht.
 3. GitHub baut die Firmware für alle Platinen, hängt die Dateien an das Release und
