@@ -11,22 +11,27 @@ Even the same model can contain a different board. Always [measure it yourself](
 
 ## AEG L6FB4047EP
 
-**Confirmed on the machine:**
+**Confirmed on the machine**, with one complete wash cycle (Easy care, about 2 hours):
 
-- State: ready, running, off
-- Phase: washing
+- State: ready, running, door unlocking, done, off
+- Phases: washing, rinsing, spinning
 - Time left and progress
 - Programme number, temperature, spin speed
-- Door open or closed (bit `08` of message `52`), door locked (bit `10`)
+- Door open or closed (bit `08` in the sixth data byte of message `52`), door locked (bit `01` in the same byte, from the
+  start until the door unlocks)
 - Wash cycles, operating hours, last error code
 
 **Not confirmed yet:**
 
-- Phases rinsing and spinning, state "Done" and the end of a wash cycle
+- Programmes other than Easy care over a whole cycle
 - Pause, delayed start, pre-wash and other options, a current error
 - [Bluetooth proxy](features.md#bluetooth-proxy) inside the machine and [remote start](remote-start.md)
 
-**Good to know:** the machine cuts the power to Washery when it is off and in its energy-saving mode. A
+**Good to know:** "Done" lasted only 9 seconds, then the machine switched itself off, and Washery lost power about two
+minutes later. A finish alert should therefore react to the change to "Done", as the
+[blueprint](setup.md#adding-it-to-home-assistant-optional) does, and not check the state later.
+
+The machine cuts the power to Washery when it is off and in its energy-saving mode. A
 [blueprint](setup.md#state-sensor-that-shows-aus-off) shows "Aus" (off) in Home Assistant instead of "unavailable". For
 updates, see [when the machine is off](hardware.md#when-the-machine-is-off).
 
