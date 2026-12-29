@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1113">
+<meta name="description" content="Install Washery on an ESP32 directly from your browser.">
+<title>Install Washery</title>
+<link rel="icon" href="icon.svg">
+<script type="module" src="esp-web-tools/install-button.js"></script>
+<style>
+:root{--a:#36e2c4;--sub:rgba(255,255,255,.72);--line:rgba(255,255,255,.14);--card:rgba(255,255,255,.065);--warn:#ffc27a;--verlauf:linear-gradient(100deg,#22c5cf,#4ff0b8)}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#0d1113}
+body{margin:0;min-height:100vh;color:#fff;font:17px/1.5 "Hanken Grotesk",Inter,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.hinten{position:fixed;inset:0;z-index:-1;background:radial-gradient(640px 520px at 6% 4%,rgba(45,216,193,.30),transparent),radial-gradient(1000px 560px at 100% -8%,rgba(29,127,122,.55),transparent),#0d1113}
+.rahmen{max-width:660px;margin:auto;padding:26px 20px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:44px}
+header img{height:42px;max-width:70%}
+h1{font-size:clamp(34px,7vw,46px);line-height:1.08;letter-spacing:-.03em;margin:0 0 12px}
+h2{font-size:21px;margin:36px 0 12px}
+p{margin:0 0 14px;color:var(--sub)}
+a{color:var(--a)}
+b,code{color:#fff;font-weight:650}
+code{font:600 .94em ui-monospace,SFMono-Regular,Menlo,monospace}
+ol,ul{margin:0;padding-left:24px;color:var(--sub)}
+li{margin-bottom:10px}li:last-child{margin:0}
+.karte{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px}
+.karte p:last-child{margin:0}
+.warn{border-color:var(--warn)}
+button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer}
+.voll{display:block;width:100%;min-height:56px;font-weight:650;font-size:18px;color:#0b1f1d;background:var(--verlauf)}
+.sprache{min-height:38px;padding:0 14px;font-size:14px;font-weight:650;border-radius:99px;background:rgba(255,255,255,.12)}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+esp-web-install-button{display:block;margin:24px 0 10px}
+select{width:100%;height:50px;margin-top:6px;border-radius:14px;border:1px solid var(--line);background:#1d2b2b;color:#fff;font:inherit;padding:0 14px}
+label{display:block;font-weight:650}
+.klein{font-size:15px}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="hinten"></div>
+<div class="rahmen">
+<header><img src="logo-dark.svg" alt="Washery"><button type="button" class="sprache"></button></header>
+
+<main data-sprache="en" lang="en">
+<h1>Install Washery</h1>
+<p>Connect your ESP32 board to this computer with a USB cable and install the firmware right here. You need no other software.</p>
+<div class="karte warn"><p><b>At your desk only.</b> Never connect USB while the ESP is wired to the washing machine. Its electronics are not isolated from the mains, this can kill you.</p></div>
+<label>Your board<select class="platine"></select></label>
+<p class="klein">The bus is read on <span class="pin"></span>. So far only the XIAO ESP32-C5 has been tried out, the others are untested.</p>
+<esp-web-install-button manifest="manifest-xiao-c5.json">
+<button slot="activate" class="voll">Install via USB</button>
+<div slot="unsupported" class="karte warn"><p><b>This browser cannot install via USB.</b> Please open this page in Chrome, Edge or a current Firefox on a computer.</p></div>
+<div slot="not-allowed" class="karte warn"><p><b>This page needs HTTPS.</b> Please open it with an address that starts with https.</p></div>
+</esp-web-install-button>
+<p class="klein">Version <span class="version">–</span></p>
+<h2>Then set it up</h2>
+<div class="karte"><ol>
+<li>Connect your phone to the Wi-Fi <b>Washery</b>, password <code>washery-start</code>.</li>
+<li>The setup usually opens by itself. If not, open <code>http://192.168.4.1</code>.</li>
+<li>Choose the manufacturer of your washing machine, your Wi-Fi and your own web password. At the end the setup shows the address of your Washery, for example <code>http://washery-a1b2c3.local</code>.</li>
+<li>Using Home Assistant? Add the discovered device right away. Home Assistant then gives it its own key.</li>
+</ol></div>
+<h2>Good to know</h2>
+<div class="karte"><ul>
+<li><b>First installation:</b> tick "Erase device" when asked.</li>
+<li><b>Update:</b> once it is built in, use its own web interface (System, Firmware update) with the <code>.ota.bin</code> file for your board from the <a href="https://github.com/mikehr03/washery/releases/latest">latest release</a>. Settings and Wi-Fi are kept.</li>
+<li><b>No device in the list?</b> Use a USB cable that also carries data. If it is still missing, hold the BOOT button while you plug it in.</li>
+<li><b>Only for this hardware:</b> the firmware fits the wiring in the <a href="https://github.com/mikehr03/washery/blob/main/docs/hardware.md">hardware guide</a>.</li>
+</ul></div>
+<footer>Made by <b>Mike Ehrenberg</b> · <a href="https://github.com/mikehr03/washery">Washery on GitHub</a> · Installer: <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools</a> (<a href="esp-web-tools/LICENSE">Apache 2.0</a>) · Firmware: GPL-3.0, <a href="https://github.com/mikehr03/washery/blob/main/THIRD-PARTY-NOTICES.md">source and licenses</a></footer>
+</main>
+
+<main data-sprache="de" lang="de" hidden>
+<h1>Washery installieren</h1>
+<p>Verbinde deine ESP32-Platine per USB-Kabel mit diesem Computer und spiele die Firmware direkt hier auf. Weitere Programme brauchst du nicht.</p>
+<div class="karte warn"><p><b>Nur am Tisch.</b> Nie USB anschließen, solange der ESP mit der Waschmaschine verbunden ist. Ihre Elektronik ist nicht vom Netz getrennt, das ist lebensgefährlich.</p></div>
+<label>Deine Platine<select class="platine"></select></label>
+<p class="klein">Der Bus wird an <span class="pin"></span> gelesen. Ausprobiert ist bisher nur der XIAO ESP32-C5, die anderen sind ungetestet.</p>
+<esp-web-install-button manifest="manifest-xiao-c5.json">
+<button slot="activate" class="voll">Per USB installieren</button>
+<div slot="unsupported" class="karte warn"><p><b>Dieser Browser kann nicht per USB installieren.</b> Bitte öffne die Seite in Chrome, Edge oder einem aktuellen Firefox auf einem Computer.</p></div>
+<div slot="not-allowed" class="karte warn"><p><b>Diese Seite braucht HTTPS.</b> Bitte öffne sie über eine Adresse, die mit https beginnt.</p></div>
+</esp-web-install-button>
+<p class="klein">Version <span class="version">–</span>. Das Installationsfenster ist auf Englisch.</p>
+<h2>Danach einrichten</h2>
+<div class="karte"><ol>
+<li>Verbinde dein Handy mit dem WLAN <b>Washery</b>, Passwort <code>washery-start</code>.</li>
+<li>Die Einrichtung öffnet sich meist von selbst. Wenn nicht, öffne <code>http://192.168.4.1</code>.</li>
+<li>Wähle den Hersteller deiner Waschmaschine, dein WLAN und ein eigenes Web-Passwort. Am Ende zeigt die Einrichtung die Adresse deines Washery, zum Beispiel <code>http://washery-a1b2c3.local</code>.</li>
+<li>Du nutzt Home Assistant? Füge das gefundene Gerät gleich hinzu. Home Assistant vergibt ihm dann einen eigenen Schlüssel.</li>
+</ol></div>
+<h2>Gut zu wissen</h2>
+<div class="karte"><ul>
+<li><b>Erste Installation:</b> Bei der Nachfrage "Erase device" ankreuzen.</li>
+<li><b>Update:</b> Nach dem Einbau über die eigene Weboberfläche (System, Firmware-Update) mit der Datei <code>.ota.bin</code> für deine Platine aus dem <a href="https://github.com/mikehr03/washery/releases/latest">neuesten Release</a>. Einstellungen und WLAN bleiben erhalten.</li>
+<li><b>Kein Gerät in der Liste?</b> Nimm ein USB-Kabel, das auch Daten überträgt. Fehlt es weiter, halte beim Einstecken die BOOT-Taste gedrückt.</li>
+<li><b>Nur für diese Hardware:</b> Die Firmware passt zur Verdrahtung in der <a href="https://github.com/mikehr03/washery/blob/main/docs/de/hardware.md">Hardware-Anleitung</a>.</li>
+</ul></div>
+<footer>Von <b>Mike Ehrenberg</b> · <a href="https://github.com/mikehr03/washery">Washery auf GitHub</a> · Installation: <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools</a> (<a href="esp-web-tools/LICENSE">Apache 2.0</a>) · Firmware: GPL-3.0, <a href="https://github.com/mikehr03/washery/blob/main/THIRD-PARTY-NOTICES.md">Quelltext und Lizenzen</a></footer>
+</main>
+</div>
+<script>
+"use strict";
+let sprache=new URLSearchParams(location.search).get('sprache')||(navigator.language.startsWith('de')?'de':'en');
+const knopf=document.querySelector('.sprache');
+function zeige(){
+document.documentElement.lang=sprache;
+document.title=sprache==='de'?'Washery installieren':'Install Washery';
+knopf.textContent=sprache==='de'?'EN':'DE';
+knopf.setAttribute('aria-label',sprache==='de'?'Switch to English':'Auf Deutsch umschalten');
+document.querySelectorAll('main').forEach(m=>m.hidden=m.dataset.sprache!==sprache);
+}
+knopf.onclick=()=>{sprache=sprache==='de'?'en':'de';zeige()};
+zeige();
+const alle=s=>document.querySelectorAll(s);
+fetch('platinen.json').then(r=>r.json()).then(d=>{
+alle('.version').forEach(v=>v.textContent=d.version);
+const waehle=id=>{const p=d.platinen.find(x=>x.id===id);alle('.platine').forEach(s=>s.value=id);alle('.pin').forEach(s=>s.textContent=p.pin);alle('esp-web-install-button').forEach(b=>{b.setAttribute('manifest','manifest-'+id+'.json');b.manifest='manifest-'+id+'.json'})};
+alle('.platine').forEach(s=>{d.platinen.forEach(p=>s.add(new Option(p.name.replace(' mit ',s.closest('main').lang==='en'?' with ':' mit '),p.id)));s.onchange=()=>waehle(s.value)});
+waehle(d.platinen[0].id);
+}).catch(()=>{});
+</script>
+</body>
+</html>

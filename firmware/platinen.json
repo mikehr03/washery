@@ -1,0 +1,10 @@
+[
+  {"id": "xiao-c5", "platine_name": "XIAO ESP32-C5", "chipFamily": "ESP32-C5", "chip": "esp32c5", "platine": "seeed_xiao_esp32c5", "flash": "8MB", "bus_pin": "GPIO10"},
+  {"id": "xiao-c6", "platine_name": "XIAO ESP32-C6", "chipFamily": "ESP32-C6", "chip": "esp32c6", "platine": "seeed_xiao_esp32c6", "flash": "4MB", "bus_pin": "GPIO18"},
+  {"id": "xiao-c3", "platine_name": "XIAO ESP32-C3", "chipFamily": "ESP32-C3", "chip": "esp32c3", "platine": "seeed_xiao_esp32c3", "flash": "4MB", "bus_pin": "GPIO10"},
+  {"id": "xiao-s3", "platine_name": "XIAO ESP32-S3", "chipFamily": "ESP32-S3", "chip": "esp32s3", "platine": "seeed_xiao_esp32s3", "flash": "8MB", "bus_pin": "GPIO9"},
+  {"id": "bsh-board", "platine_name": "BSH-Board (ESP32-C6)", "chipFamily": "ESP32-C6", "chip": "esp32c6", "platine": "esp32-c6-devkitc-1", "flash": "4MB", "bus_pin": "GPIO4"},
+  {"id": "bashi-c3", "platine_name": "BaSHi mit C3 Super Mini", "chipFamily": "ESP32-C3", "chip": "esp32c3", "platine": "esp32-c3-devkitm-1", "flash": "4MB", "bus_pin": "GPIO10"},
+  {"id": "bashi-c6", "platine_name": "BaSHi mit C6 Super Mini", "chipFamily": "ESP32-C6", "chip": "esp32c6", "platine": "esp32-c6-devkitc-1", "flash": "4MB", "bus_pin": "GPIO3"},
+  {"id": "bashi-s3", "platine_name": "BaSHi mit S3 Super Mini", "chipFamily": "ESP32-S3", "chip": "esp32s3", "platine": "esp32-s3-devkitc-1", "flash": "4MB", "bus_pin": "GPIO4"}
+]

@@ -1,0 +1,97 @@
+name: Dateien bauen
+
+# Baut alles, was an einem Release hängt. CI ruft das bei jeder Änderung auf,
+# damit der Ablauf auch ohne Release geprüft ist.
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      # Nur die Hauptplatine (bei jeder Änderung) oder alle aus firmware/platinen.json
+      alle:
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs:
+      platinen: ${{ steps.liste.outputs.platinen }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: liste
+        run: echo "platinen=$(jq -c '[.[].id] | if ${{ inputs.alle }} then . else .[:1] end' firmware/platinen.json)" >> "$GITHUB_OUTPUT"
+
+  platine:
+    needs: liste
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.liste.outputs.platinen) }}
+    env:
+      NAME: washery-${{ inputs.version }}-${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install esphome==2026.12.2
+      - name: Platzhalter für den Schlüssel
+        run: |
+          key=$(openssl rand -base64 32)
+          echo "::add-mask::$key"
+          echo "KEY=$key" >> "$GITHUB_ENV"
+          echo "washery_api_key: \"$key\"" > firmware/secrets.yaml
+      - run: firmware/bauen.sh ${{ matrix.id }} compile ${{ inputs.version }}
+      - name: Firmware prüfen
+        run: |
+          mkdir dateien
+          bin=$(find firmware/.esphome/build -name firmware.factory.bin -print -quit)
+          test -n "$bin"
+          python3 tests/check_firmware.py "$bin" "$KEY"
+          python3 tests/check_lizenzen.py firmware/.esphome/build/washery
+          cp "$bin" "dateien/$NAME.factory.bin"
+          # Für Updates per WLAN über die Weboberfläche
+          cp "$(dirname "$bin")/firmware.ota.bin" "dateien/$NAME.ota.bin"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: platine-${{ matrix.id }}
+          path: dateien
+          retention-days: 7
+
+  dateien:
+    needs: platine
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: platine-*
+          merge-multiple: true
+          path: dateien
+      - name: Packen
+        run: |
+          (cd gehaeuse && zip -r "../dateien/washery-enclosure-$VERSION.zip" .)
+          zip -j "dateien/washery-esphome-$VERSION.zip" firmware/washery.yaml firmware/washery.fernstart.yaml firmware/platinen.json firmware/secrets.yaml.example LICENSE THIRD-PARTY-NOTICES.md licenses/aeg-dryer-macs-esphome.txt
+          # Gehören zu den .bin-Dateien
+          zip -r "dateien/washery-licenses-$VERSION.zip" LICENSE THIRD-PARTY-NOTICES.md licenses
+          (cd dateien && sha256sum ./*.bin ./*.zip | sed 's# \./# #' > SHA256SUMS)
+          ls -l dateien
+          cat dateien/SHA256SUMS
+      - name: Seite des Web-Flashers bauen
+        run: |
+          flasher/bauen.sh dateien "$VERSION" seite
+          ls -l seite
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dateien
+          path: dateien
+          retention-days: 7

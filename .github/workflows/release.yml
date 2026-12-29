@@ -1,0 +1,60 @@
+name: Release
+
+# Hängt an jedes veröffentlichte Release die fertige Firmware, die
+# ESPHome-Konfiguration und die Druckdateien an und aktualisiert danach den
+# Web-Flasher.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml
+      - run: python tests/check_repo.py
+      - run: python firmware/web/einbauen.py --pruefen
+      - run: python tests/test_auswertung.py
+      - id: version
+        name: Version steht im Changelog
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -qF "## ${TAG#v} " CHANGELOG.md
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+  bauen:
+    needs: pruefen
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.pruefen.outputs.version }}
+      alle: true
+
+  anhaengen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dateien
+          path: dateien
+      - run: gh release upload "$TAG" dateien/* --clobber
+      # Läuft auf main, weil GitHub Pages nur von dort veröffentlicht werden darf.
+      - run: gh workflow run flasher.yml --ref main

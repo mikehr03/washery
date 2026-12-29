@@ -1,0 +1,17 @@
+# Zugangsdaten nie einchecken
+secrets.yaml
+**/secrets.yaml
+.env
+
+# ESPHome-Build
+.esphome/
+**/.esphome/
+.pioenvs/
+.piolibdeps/
+*.bin
+*.elf
+
+# System
+.DS_Store
+Thumbs.db
+*.swp

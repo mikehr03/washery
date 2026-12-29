@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Von Hand gestartet baut CI die Firmware für alle Platinen, sonst nur für die erste.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml
+      - run: python tests/check_repo.py
+      - run: python firmware/web/einbauen.py --pruefen
+      - run: python tests/test_auswertung.py
+
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install esphome==2026.12.2
+      - name: Platzhalter für die Secrets
+        run: |
+          cp tests/secrets.yaml.ci firmware/secrets.yaml
+          echo "washery_api_key: \"$(openssl rand -base64 32)\"" >> firmware/secrets.yaml
+      - run: esphome config firmware/washery.yaml > /dev/null
+      - run: esphome config firmware/washery.fernstart.yaml > /dev/null
+      # Enthält alles aus washery.yaml und zusätzlich den Sendeteil.
+      - run: esphome -s start_nachrichten "51 00 60 00 00 1B 03" compile firmware/washery.fernstart.yaml
+
+  # Fertige Firmware, Druckdateien und Web-Flasher wie bei einem Release.
+  release-dateien:
+    uses: ./.github/workflows/build.yml
+    with:
+      version: 0.0.0
+      alle: ${{ github.event_name == 'workflow_dispatch' }}

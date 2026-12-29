@@ -1,0 +1,123 @@
+blueprint:
+  name: "Washery: Fertig-Meldung"
+  description: >-
+    Meldet sich, wenn die Wäsche fertig ist, und erinnert auf Wunsch, solange die
+    Tür noch zu ist. Meldet auf Wunsch auch Fehlercodes der Maschine.
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    zustand:
+      name: Zustand
+      description: Die Entität "Zustand" deines Washery.
+      selector:
+        entity:
+          filter:
+            - integration: esphome
+              domain: sensor
+    tuer:
+      name: Tür
+      description: Die Entität "Tür" deines Washery. Wird sie geöffnet, endet die Erinnerung.
+      selector:
+        entity:
+          filter:
+            - integration: esphome
+              domain: binary_sensor
+              device_class: door
+    fehler:
+      name: Fehlercode
+      description: Die Entität "Fehlercode" deines Washery.
+      selector:
+        entity:
+          filter:
+            - integration: esphome
+              domain: sensor
+    ziel:
+      name: Benachrichtigen
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+    erinnern:
+      name: Erinnern nach
+      description: 0 bedeutet keine Erinnerung.
+      default: 30
+      selector:
+        number:
+          min: 0
+          max: 240
+          step: 5
+          unit_of_measurement: min
+    fehler_melden:
+      name: Fehler melden
+      default: true
+      selector:
+        boolean:
+
+mode: restart
+
+variables:
+  erinnern: !input erinnern
+  fehler_melden: !input fehler_melden
+
+triggers:
+  # not_from: Ein Neustart des Geräts oder von Home Assistant soll nichts melden.
+  - trigger: state
+    entity_id: !input zustand
+    to: "Fertig"
+    not_from:
+      - unavailable
+      - unknown
+    id: fertig
+  - trigger: state
+    entity_id: !input fehler
+    not_from:
+      - unavailable
+      - unknown
+    not_to:
+      - unavailable
+      - unknown
+      - "Keiner"
+    id: fehler
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.id == 'fertig' or fehler_melden }}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: fehler
+        sequence:
+          - action: notify.send_message
+            target:
+              entity_id: !input ziel
+            data:
+              title: "Waschmaschine: Fehler"
+              message: "Die Maschine meldet {{ trigger.to_state.state }}."
+    default:
+      - action: notify.send_message
+        target:
+          entity_id: !input ziel
+        data:
+          title: "Wäsche ist fertig"
+          message: "Die Waschmaschine kann ausgeräumt werden."
+      - condition: template
+        value_template: "{{ erinnern | int > 0 }}"
+      - wait_for_trigger:
+          - trigger: state
+            entity_id: !input tuer
+            to: "on"
+        timeout:
+          minutes: !input erinnern
+        continue_on_timeout: true
+      - condition: template
+        value_template: "{{ wait.trigger is none }}"
+      - action: notify.send_message
+        target:
+          entity_id: !input ziel
+        data:
+          title: "Wäsche liegt noch in der Maschine"
+          message: "Sie ist seit {{ erinnern | int }} Minuten fertig."

@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1113">
+<title>Washery</title>
+<style>
+:root{--a:#36e2c4;--ink:#fff;--sub:rgba(255,255,255,.68);--line:rgba(255,255,255,.14);--card:rgba(255,255,255,.065);--ok:#8fe3a6;--warn:#ffc27a;--bad:#ff8a80;--verlauf:linear-gradient(100deg,#22c5cf,#4ff0b8)}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#0d1113}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.4 "Hanken Grotesk",Inter,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.hinten{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(640px 520px at 6% 4%,rgba(45,216,193,.30),transparent),radial-gradient(1000px 560px at 100% -8%,rgba(29,127,122,.55),transparent),#0d1113}
+.hinten svg{position:absolute;inset:0;width:100%;height:100%}
+.rahmen{max-width:1320px;margin:auto;padding:22px 18px 170px}
+.kopf{display:flex;align-items:center;gap:12px;margin-bottom:46px}
+.kopf a{display:flex;align-items:center;gap:12px}
+.kopf .zeichen{width:42px;height:42px;border-radius:11px;box-shadow:0 0 26px rgba(45,216,193,.45);display:block}
+.kopf .wort{height:27px;display:block;overflow:visible}
+.netz{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--sub);text-align:right}
+.punkt{width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 0 4px rgba(54,226,196,.25);flex:none}
+.weg .punkt{background:var(--bad);box-shadow:0 0 0 4px rgba(255,138,128,.25)}
+.weg{color:var(--bad)}
+.seite{display:grid;gap:26px}
+.auge{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sub)}
+h1{font-size:40px;line-height:1.05;letter-spacing:-.035em;font-weight:700;margin:12px 0 14px}
+h2{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sub);margin:0 0 9px 4px}
+h3{font-size:16px;margin:0;font-weight:650;letter-spacing:-.01em}
+p{margin:0}
+.lage{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:18px}
+.lage span{color:var(--sub);font-weight:400}
+.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.karte,.kachel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.kachel{padding:14px;min-height:128px;display:flex;flex-direction:column}
+.kachel .oben{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:auto;padding-bottom:12px;gap:6px}
+.kachel .oben b{font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:right;color:var(--sub)}
+.gross{font-size:29px;font-weight:650;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.gross small,.wert small{font-size:13px;font-weight:400;letter-spacing:0;color:var(--sub);margin-left:3px}
+.kachel .name{font-weight:600;font-size:14px}
+.kachel .info{font-size:12.5px;color:var(--sub)}
+.t-warn{border-color:var(--warn)}.t-bad{border-color:var(--bad)}
+.c-ok{color:var(--ok)!important}.c-warn{color:var(--warn)!important}.c-bad{color:var(--bad)!important}
+.i{width:22px;height:22px;fill:currentColor;flex:none;display:block}
+.karte{padding:16px;margin-bottom:22px}
+.karte:last-child{margin-bottom:0}
+.haupt section{margin-bottom:22px}
+.haupt section>.karte{margin-bottom:9px}
+.wert{font-size:20px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.klein{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--sub)}
+.daten{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:16px}
+.daten .wert{font-size:17px}
+.daten div div{font-size:12.5px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{height:36px;padding:0 14px;border-radius:99px;font-size:13px}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:12px;background:rgba(255,255,255,.12);font-weight:600;cursor:pointer;min-height:36px;padding:0 16px}
+button:hover{background:rgba(255,255,255,.18)}
+button[aria-pressed=true],button.voll{background:var(--verlauf);color:#0b1f1d}
+button:disabled{opacity:.45;cursor:default}
+button.rot{color:var(--bad)}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.feld{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background-color:rgba(255,255,255,.09);padding:0 12px}
+.nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:2px;padding:6px;border-radius:24px;background:rgba(40,54,55,.82);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 10px 34px rgba(0,0,0,.45);width:min(480px,calc(100% - 20px))}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border-radius:18px;font-size:11.5px;font-weight:600;color:var(--sub);text-decoration:none;position:relative}
+.nav a[aria-current]{background:rgba(54,226,196,.16);color:var(--a)}
+.warnung{display:flex;gap:12px;align-items:center;border-color:var(--warn)}
+.warnung .i{color:var(--warn)}
+.graph{position:relative;margin-top:14px}
+.graph svg{display:block;width:100%;height:230px;overflow:visible}
+.graph text{fill:rgba(255,255,255,.6);font-size:11.5px}
+.graph .leer{display:grid;place-items:center;height:230px;color:var(--sub);text-align:center}
+.tipp{position:absolute;top:-6px;transform:translateX(-50%);background:#1d2b2b;border:1px solid var(--line);border-radius:9px;padding:4px 9px;font-size:12.5px;white-space:nowrap;pointer-events:none}
+.liste{display:grid;gap:11px}
+.liste div{display:flex;justify-content:space-between;gap:20px}
+.liste span{color:var(--sub);flex:none}
+.liste b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:14px}
+pre{margin:0;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;color:rgba(255,255,255,.8)}
+dialog{border:1px solid var(--line);border-radius:20px;background:#17211f;color:#fff;max-width:400px;padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog p{color:var(--sub);margin:8px 0 20px}
+.knoepfe{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+.knoepfe button{height:42px}
+.hinweis{font-size:13px;color:var(--sub);margin-top:12px}
+.hinweis a{color:var(--a)}
+@media(min-width:960px){.rahmen{padding:28px 30px 170px}.seite{grid-template-columns:378px 1fr;gap:34px}h1{font-size:46px}}
+@media(max-width:959px){.hinten svg{top:-8px}}
+.sprache{min-height:32px;padding:0 10px;font-size:12.5px;border-radius:99px;flex:none}
+@media(max-width:400px){.kopf .wort{height:21px}}
+@media(max-width:520px){.netz span{display:none}.kachel{min-height:120px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.trommel{width:min(100%,300px);margin:4px auto 22px;display:block;overflow:visible}
+.trommel text{fill:#fff;text-anchor:middle;font-weight:650;font-variant-numeric:tabular-nums}
+.trommel .t1{font-size:38px;letter-spacing:-.03em}
+.trommel .t0,.trommel .t2{font-size:10.5px;font-weight:600;fill:rgba(255,255,255,.78)}
+.trommel .t0{letter-spacing:.1em;font-size:9px}
+.trommel .bogen{transition:stroke-dashoffset .8s,stroke .3s}
+.trommel .wasser{transition:transform 1.6s ease-in-out}
+.trommel .korb{transform-origin:0 0}
+.trommel[data-lauf=waschen] .korb{animation:wiegen 9s ease-in-out infinite}
+.trommel[data-lauf=schleudern] .korb{animation:drehen 1.1s linear infinite}
+.trommel .w1{animation:welle 5s linear infinite}.trommel .w2{animation:welle 8s linear infinite reverse}
+.trommel[data-lauf=aus] .w1,.trommel[data-lauf=aus] .w2{animation:none}
+@keyframes wiegen{0%{transform:rotate(0)}42%{transform:rotate(400deg)}50%{transform:rotate(400deg)}92%{transform:rotate(0)}100%{transform:rotate(0)}}
+@keyframes drehen{to{transform:rotate(360deg)}}
+@keyframes welle{to{transform:translateX(-80px)}}
+.ablauf{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.ablauf div{font-size:13px;font-weight:600;color:var(--sub);min-width:0}
+.ablauf i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.14);margin-bottom:9px}
+.ablauf .war i{background:rgba(143,224,168,.55)}
+.ablauf .jetzt{color:var(--ink)}.ablauf .jetzt i{background:var(--verlauf)}
+.reihe{display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--line);position:relative}
+.reihe:first-child,.reihe.erste{border-top:0;padding-top:2px}
+.reihe:last-child{padding-bottom:2px}
+.reihe .name{font-weight:600}
+.reihe .info{font-size:13px;color:var(--sub);max-width:54ch}
+.reihe.breit{grid-template-columns:1fr}
+.schalter{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.schalter::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.schalter:checked{background:var(--verlauf)}
+.schalter:checked::after{left:26px;background:#0b1f1d}
+input[type=file]{width:100%;color:var(--sub)}::file-selector-button{font:inherit;font-weight:600;color:var(--ink);border:0;border-radius:12px;background:rgba(255,255,255,.12);height:42px;padding:0 16px;margin-right:12px;cursor:pointer}
+.waehlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px}
+.waehlen button{padding:12px 16px;text-align:left}.waehlen small{display:block;font-weight:400;font-size:12.5px;opacity:.75}
+.option{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);color:var(--sub)}
+.option.an{background:rgba(54,226,196,.16);color:var(--a)}
+.karte.warnung{margin-bottom:22px}.warnung.schlimm{border-color:var(--bad)}.warnung.schlimm .i{color:var(--bad)}
+.warnung .info{font-size:13px;color:var(--sub)}
+.codes div{display:grid;grid-template-columns:52px 1fr;gap:2px 14px;justify-content:initial}
+.codes b{text-align:left}.codes span{flex:initial}.codes .jetzt b,.codes .jetzt span{color:var(--bad)}
+.nummern{display:grid;gap:9px}
+.nummern label{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;font-weight:650}
+.nummern .jetzt{color:var(--a)}
+.monitor{display:grid;max-height:430px;overflow:auto;margin-top:14px}
+.monitor div{display:grid;grid-template-columns:66px 178px 104px 1fr;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--sub)}
+.monitor b{color:var(--ink);font-weight:600}
+.monitor code{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:rgba(255,255,255,.8);overflow-wrap:anywhere}
+@media(max-width:700px){.monitor div{grid-template-columns:62px 1fr auto;gap:2px 10px}.monitor code{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="hinten"><svg fill="none" stroke="#2dd8c1" aria-hidden="true"><g stroke-opacity=".22" stroke-width="1.5"><path d="M0 88H3000M14 88V3000"/></g><g stroke="#36e2c4" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"><path d="M460 88h16M14 330v14"/></g></svg></div>
+<div class="rahmen">
+<header class="kopf">
+<a href="#waesche" aria-label="Washery, zur Startseite">
+<svg class="zeichen" viewBox="0 0 512 512"><defs><linearGradient id="t" x1="0" y1=".2" x2="1" y2=".8"><stop stop-color="#22c5cf"/><stop offset="1" stop-color="#4ff0b8"/></linearGradient></defs><rect width="512" height="512" fill="url(#t)"/><g fill="none" stroke="#0b1f1d" stroke-linecap="round"><circle cx="256" cy="276" r="146" stroke-width="32"/><path stroke-width="34" d="M178 252c27-40 46-40 78-15s51 25 78-15M178 330c27-40 46-40 78-15s51 25 78-15"/></g><circle cx="410" cy="102" r="26" fill="#0b1f1d"/></svg>
+<svg class="wort" viewBox="6 -109 931 112" aria-hidden="true"><defs><linearGradient id="w"><stop stop-color="#22c5cf"/><stop offset="1" stop-color="#4ff0b8"/></linearGradient></defs><path fill="#f2f5f5" d="M36 0 6 -105H41L54 -54L59 -29H61L66 -54L78 -105H114L126 -54L131 -29H132L138 -54L151 -105H184L154 0H111L101 -39L95 -67H94L88 -39L79 0ZM241 2Q229 2 220 -2Q210 -6 203 -13Q197 -20 193 -30Q189 -40 189 -52Q189 -69 196 -81Q202 -93 214 -100Q225 -107 241 -107Q250 -107 258 -104Q265 -102 270 -99Q276 -95 279 -90H280L281 -105H316V0H279V-15H278Q273 -7 263 -3Q253 2 241 2ZM252 -26Q261 -26 267 -29Q273 -32 276 -38Q279 -44 279 -51V-54Q279 -62 276 -67Q273 -72 267 -76Q261 -79 252 -79Q245 -79 239 -76Q233 -73 230 -67Q226 -61 226 -52Q226 -44 230 -38Q233 -32 239 -29Q244 -26 252 -26ZM382 2Q371 2 361 0Q350 -2 342 -6Q334 -10 329 -16Q324 -22 324 -31Q324 -31 324 -32Q324 -33 325 -34H360Q360 -33 360 -32Q360 -32 360 -32Q360 -27 363 -25Q366 -22 371 -21Q377 -20 383 -20Q388 -20 393 -20Q399 -21 402 -23Q406 -25 406 -29Q406 -33 401 -35Q396 -37 388 -39Q380 -40 370 -41Q362 -43 354 -45Q347 -47 341 -50Q335 -54 331 -60Q327 -65 327 -74Q327 -83 332 -90Q336 -96 344 -100Q352 -104 362 -106Q372 -108 384 -108Q395 -108 404 -106Q414 -104 421 -101Q429 -97 433 -91Q438 -86 438 -78Q438 -77 438 -76Q438 -75 438 -75H403V-76Q403 -79 400 -82Q397 -84 393 -85Q389 -86 383 -86Q381 -86 377 -86Q374 -85 370 -85Q367 -84 365 -82Q362 -81 362 -78Q362 -74 366 -73Q370 -71 377 -70Q383 -69 391 -68Q400 -66 409 -65Q418 -63 425 -60Q432 -56 437 -50Q441 -44 441 -34Q441 -23 437 -16Q432 -9 424 -5Q416 -1 406 1Q395 2 382 2ZM452 0V-146H487V-89Q490 -96 496 -100Q503 -104 510 -106Q518 -108 526 -108Q540 -108 549 -103Q558 -99 563 -89Q568 -80 568 -66V0H533V-61Q533 -66 531 -70Q530 -74 527 -76Q525 -79 521 -80Q517 -81 512 -81Q505 -81 500 -78Q494 -75 491 -70Q487 -65 487 -58V0H452Z"/><path fill="url(#w)" d="M645 2Q625 2 610 -3Q595 -9 587 -22Q579 -34 579 -53Q579 -71 587 -84Q595 -96 609 -102Q624 -108 643 -108Q663 -108 677 -102Q691 -96 699 -84Q706 -72 706 -54V-46H616Q616 -37 619 -32Q623 -26 629 -23Q636 -21 645 -21Q650 -21 655 -22Q659 -23 663 -25Q666 -27 668 -30Q670 -33 670 -37H706Q706 -28 702 -21Q697 -13 689 -8Q681 -3 670 0Q658 2 645 2ZM616 -65H669Q669 -70 667 -73Q666 -77 662 -79Q659 -82 654 -83Q650 -85 644 -85Q636 -85 630 -82Q624 -80 620 -75Q617 -71 616 -65ZM724 0V-105H753L756 -88H757Q760 -94 764 -99Q769 -103 774 -106Q780 -108 787 -108Q791 -108 794 -107Q797 -107 800 -106V-77H785Q779 -77 774 -75Q769 -73 766 -69Q763 -65 761 -60Q760 -55 760 -49V0H724ZM837 40Q830 40 824 39Q819 38 815 37V16H831Q838 16 843 14Q847 11 850 8Q852 4 854 0L807 -105H845L863 -58Q865 -55 866 -50Q868 -45 870 -40Q871 -35 873 -31H874Q875 -33 876 -36Q877 -40 878 -44Q880 -48 881 -51Q882 -55 883 -58L900 -105H936L895 -7Q890 3 886 12Q881 20 874 27Q868 33 859 37Q849 40 837 40Z"/></svg>
+</a>
+<div class="netz weg"><span data-fest></span><i class="punkt"></i></div>
+<button type="button" class="sprache"></button>
+</header>
+<main></main>
+</div>
+<nav class="nav"></nav>
+<dialog><h3></h3><p></p><form method="dialog" class="knoepfe"><button value="">Abbrechen</button><button value="ja" class="voll"></button></form></dialog>
+<script>
+// Vorschau ohne Gerät: ersetzt die Verbindung zum ESP durch einen erfundenen Waschgang.
+// 1 Sekunde entspricht 1 Minute. Fall wählen mit ?fall=laeuft|vorwahl|bereit|fertig|fehler|still|fremd|bosch|wahl|falsch|weg
+// und die Startminute mit &minute=30.
+(() => {
+  const DAUER = 79, PHASEN = [[0, 1, 'Vorwäsche'], [9, 2, 'Waschen'], [48, 3, 'Spülen'], [67, 4, 'Schleudern']];
+  const FAELLE = {laeuft: 'Läuft', vorwahl: 'Startzeitvorwahl', bereit: 'Bereit', fertig: 'Fertig', fehler: 'Fehler', still: 'Bus still', fremd: 'Gestört', bosch: 'Bosch/Siemens', wahl: 'Ohne Hersteller', falsch: 'Falscher Hersteller', weg: 'Offline'};
+  let wahl = new URLSearchParams(location.search);
+  let fall = FAELLE[wahl.get('fall')] ? wahl.get('fall') : 'laeuft', minute = +(wahl.get('minute') || 24), sek = 0, aktiv = null, gesendet = {}, malen = () => {};
+  const zwei = n => n.toString(16).toUpperCase().padStart(2, '0');
+
+  class DemoQuelle extends EventTarget {
+    constructor() { super(); this.readyState = 0; aktiv = this; gesendet = {}; setTimeout(() => { if (aktiv !== this) return; this.readyState = 1; this.puls(); }, 60); }
+    close() { this.readyState = 2; }
+    melde(art, data) { this.dispatchEvent(new MessageEvent(art, {data: typeof data === 'string' ? data : JSON.stringify(data)})); }
+    wert(domain, name, value, uom, n) {
+      const state = value === null ? 'NA' : domain === 'binary_sensor' || domain === 'switch' ? (value ? 'ON' : 'OFF') : typeof value === 'number' ? value.toFixed(n || 0) + (uom ? ' ' + uom : '') : value;
+      const id = domain + '/' + name, schl = JSON.stringify([value, state]);
+      const messung = /je Minute|Signal/.test(name) && sek % 5 === 0;
+      if (gesendet[id] === schl && !messung) return;
+      gesendet[id] = schl;
+      this.melde('state', {id, domain, name, value: value === null ? 'NaN' : value, state, uom});
+    }
+    rahmen(ziel, quelle, daten) {
+      const b = [0xC9, ziel, quelle, daten.length, ...daten];
+      b.push(b.reduce((a, x) => a ^ x, 0));
+      this.melde('log', '\u001b[0;36m[D][macs:142]: ' + b.map(zwei).join(' ') + ' \u001b[0m');
+    }
+    dbus(ziel, a, b, ...daten) {
+      const r = [daten.length + 2, ziel, a, b, ...daten];
+      let crc = 0;
+      for (const x of r) { crc ^= x << 8; for (let i = 0; i < 8; i++) crc = (crc & 0x8000 ? crc << 1 ^ 0x1021 : crc << 1) & 0xFFFF; }
+      this.melde('log', '\u001b[0;36m[D][dbus:142]: ' + [...r, crc >> 8, crc & 255].map(zwei).join(' ') + ' \u001b[0m');
+    }
+    puls() {
+      if (fall === 'weg') { this.readyState = 0; if (this.onerror) this.onerror(); return; }
+      const s = (n, v, u, k) => this.wert('sensor', n, v, u, k), t = (n, v) => this.wert('text_sensor', n, v), b = (n, v) => this.wert('binary_sensor', n, v);
+      if (sek % 10 === 0 || !gesendet.ping) { gesendet.ping = 1; this.melde('ping', {title: 'Waschmaschine', comment: 'XIAO ESP32-C5', ota: true, log: true, lang: 'de'}); }
+      const bosch = fall === 'bosch', stumm = ['still', 'fremd', 'wahl', 'falsch'].includes(fall), lauf = (fall === 'laeuft' || bosch) && minute < DAUER, fertig = fall === 'fertig' || ((fall === 'laeuft' || bosch) && !lauf);
+      const ph = PHASEN.filter(p => minute >= p[0]).pop(), rest = Math.max(0, DAUER - minute), vor = Math.max(1, 95 - Math.floor(sek / 6));
+      b('Bus verbunden', !stumm);
+      s('Bus gültige Nachrichten je Minute', stumm ? 0 : 58 + sek % 7); s('Bus Bytes je Minute', fall === 'still' ? 0 : stumm ? 412 : 690 + (sek * 13) % 60);
+      s('WLAN-Signal', -52 - sek % 4, 'dBm'); s('Laufzeit', 93780 + Math.floor(sek / 60) * 60, 's'); s('Freier Arbeitsspeicher', 171, 'kB');
+      t('ESPHome Version', '2026.12.2'); t('IP-Adresse', '192.0.2.10'); t('WLAN', 'Beispielnetz');
+      this.wert('button', 'Neustart', ''); this.wert('button', 'Safe Mode', ''); this.wert('button', 'Web-Passwort zurücksetzen', ''); this.wert('button', 'Jetzt starten', '');
+      t('Fernstart', 'Bereit'); t('Gerätestatus', 'OK'); t('Letzter Neustart', 'Strom eingeschaltet'); this.wert('text', 'Web-Passwort', ''); this.wert('text', 'Programmnamen', namen); this.wert('switch', 'Bluetooth-Proxy', proxy, '');
+      this.wert('select', 'Busprotokoll', bosch ? 'Bosch/Siemens (D-Bus)' : fall === 'wahl' ? 'Noch nicht gewählt' : 'AEG/Electrolux (MACS)');
+      t('Buserkennung', {still: 'Warte auf Daten', fremd: 'Nichts Lesbares', wahl: 'Nicht gewählt, erkannt: AEG/Electrolux (MACS)', falsch: 'Passt nicht, erkannt: Bosch/Siemens (D-Bus)'}[fall] || 'Passt');
+      if (stumm) return;
+      t('Zustand', lauf ? 'Läuft' : fertig ? 'Fertig' : fall === 'vorwahl' ? 'Startzeitvorwahl' : fall === 'fehler' ? 'Fehler' : 'Bereit');
+      t('Phase', lauf ? ph[2] : '-');
+      s('Restzeit', lauf ? rest : fertig ? 0 : DAUER, 'min'); s('Fortschritt', lauf ? Math.round(minute / DAUER * 100) : fertig ? 100 : null, '%');
+      s('Start in', fall === 'vorwahl' ? vor : null, 'min');
+      s('Programmnummer', 2); t('Programm', 'Pflegeleicht'); s('Temperatur eingestellt', 40, '°C'); s('Schleuderdrehzahl eingestellt', 1200, 'U/min');
+      b('Tür', false); b('Tür verriegelt', lauf || fall === 'fehler');
+      b('Vorwäsche', true); b('Flecken', false); b('Extra Spülen', true); b('Leichtbügeln', false); b('Soft Plus', false);
+      if (bosch) {
+        for (const n of ['Fehlercode', 'Letzter Fehlercode']) t(n, '');
+        for (const n of ['Betriebsstunden', 'Waschgänge']) s(n, null);
+        if (sek % 3 === 0) this.dbus(0x21, 0x10, 0x02, rest * 60 >> 8, rest * 60 & 255);
+        if (sek % 6 === 1) this.dbus(0x21, 0x10, 0x03, [5, 5, 11, 26][ph[1] - 1]);
+        if (sek % 6 === 4) this.dbus(0x11, 0x10, 0x06, 2, 120, 3, 1, 0, 0x80, 0, 0);
+        return;
+      }
+      t('Fehlercode', fall === 'fehler' ? 'E20' : 'Keiner'); t('Letzter Fehlercode', fall === 'fehler' ? 'E20' : 'E10');
+      s('Betriebsstunden', 1312.4, 'h', 1); s('Waschgänge', 846);
+      if (sek % 3 === 0) this.rahmen(0x2A, 0x21, [0x52, 0, lauf ? 2 : fertig ? 3 : fall === 'vorwahl' ? 8 : fall === 'fehler' ? 9 : 1, lauf ? ph[1] : 0, 0, lauf ? 0x10 : 0, 0, 0, 0, 0]);
+      if (sek % 3 === 1) this.rahmen(0x2A, 0x21, [0x56, 3, 0, 0, rest]);
+      if (sek % 6 === 2) this.rahmen(0x21, 0x2A, [0x50, 3, 40, 24, 0, 0, 0x10, 0x80, 0, 0, 0, 0, 2, 0]);
+    }
+  }
+  window.EventSource = DemoQuelle;
+  let namen = '2=Pflegeleicht', proxy = false;
+  window.fetch = async (u, o) => {
+    const pfad = decodeURIComponent(String(u));
+    if (pfad.startsWith('/text/Programmnamen')) namen = new URLSearchParams(o.body).get('value');
+    if (pfad.startsWith('/switch/')) proxy = pfad.endsWith('turn_on');
+    if (pfad.startsWith('/select/')) { fall = String(o.body).includes('D-Bus') ? 'bosch' : 'laeuft'; minute = 24; gesendet = {}; malen(); }
+    if (pfad.startsWith('/button/Jetzt starten')) { fall = 'laeuft'; minute = 0; malen(); }
+    return new Response(pfad === '/update' ? 'Update Successful!' : '', {status: 200});
+  };
+  // Eigene Ablage, damit die Vorschau keine echten Programmnamen ändert.
+  const ablage = {};
+  const speicher = {getItem: k => k in ablage ? ablage[k] : null, setItem: (k, v) => { ablage[k] = String(v); }, removeItem: k => { delete ablage[k]; }};
+  try { Object.defineProperty(window, 'localStorage', {value: speicher, configurable: true}); } catch (e) {}
+  setInterval(() => { sek++; if ((fall === 'laeuft' || fall === 'bosch') && minute < DAUER) minute++; if (aktiv && aktiv.readyState === 1) aktiv.puls(); }, 1000);
+
+  if (wahl.get('leiste') === '0') return;
+  const leiste = document.createElement('div');
+  leiste.setAttribute('data-fest', '');
+  leiste.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:10px 18px;background:#1d2b2b;border-bottom:1px solid rgba(255,255,255,.14);font-size:13px;position:relative;z-index:1';
+  malen = () => {
+    leiste.innerHTML = '<b style="margin-right:6px">Vorschau mit erfundenen Werten</b>' + Object.keys(FAELLE).map(k => '<button data-fall="' + k + '" style="min-height:30px;padding:0 11px;font-size:12.5px;border-radius:99px" aria-pressed="' + (k === fall) + '">' + FAELLE[k] + '</button>').join('') + '<a href="einrichtung.html" style="color:var(--a);font-weight:600;margin-left:6px">Einrichtung ansehen</a>';
+  };
+  leiste.addEventListener('click', ev => {
+    const k = ev.target.dataset.fall; if (!k) return;
+    fall = k; minute = 24; malen();
+    if (aktiv) { gesendet = {}; if (k !== 'weg') aktiv.readyState = 1; aktiv.puls(); }
+  });
+  malen();
+  document.body.prepend(leiste);
+})();
+</script>
+<script>
+"use strict";
+const EN={
+'Wäsche':'Laundry','Maschine':'Machine','Bus':'Bus','System':'System','Washery, zur Startseite':'Washery, go to start page','Abbrechen':'Cancel','Keine Verbindung':'No connection',
+'Warte auf Daten':'Waiting for data','Keine Daten von der Maschine':'No data from the machine','Bereit':'Ready','Läuft':'Running','Fertig':'Done','Pause':'Paused','Startzeitvorwahl':'Delayed start','Tür wird entriegelt':'Door is unlocking','Aus':'Off','Fehler':'Error','Wartet':'waiting','Gleich':'Almost',
+'Vorwäsche':'Pre-wash','Waschen':'Washing','Spülen':'Rinsing','Schleudern':'Spinning','Noch':'Left','Dauer':'Duration','Std':'h','Min':'min','Tage':'days','Start in':'Starts in',
+'Programm':'Programme','noch ohne Namen':'no name yet','Gewählt':'Selected','Temperatur':'Temperature','U/min':'rpm','Tür':'Door','Offen':'Open','Zu':'Closed','Verriegelt':'Locked','Entriegelt':'Unlocked','Wäsche kann raus':'Laundry can come out',
+'Ablauf':'Cycle','Zeiten':'Times','Restzeit':'Time left','Fertig gegen':'Done around','Fortschritt':'Progress','Zusatzfunktionen':'Options','Flecken':'Stains','Extra Spülen':'Extra rinse','Leichtbügeln':'Easy iron','Soft Plus':'Soft Plus',
+'Ist sie eingeschaltet? Unter "Bus" steht, ob überhaupt etwas ankommt.':'Is it switched on? "Bus" shows whether anything is arriving at all.',
+'Kein Fehler gemeldet':'No error reported','Zähler':'Counter','Waschgänge':'Wash cycles','insgesamt':'in total','Betriebsstunden':'Operating hours','OK':'OK','Keiner':'None','liegt gerade an':'active right now','Früher':'Earlier','Letzter Fehler':'Last error','noch keiner gelesen':'none read yet',
+'Fehlercodes':'Error codes','Es kommt zu wenig Wasser.':'Not enough water is coming in.','Wasserhahn, Zulaufschlauch und Sieb prüfen.':'Check the tap, inlet hose and filter.','Das Wasser läuft nicht ab.':'The water does not drain.','Pumpensieb und Ablaufschlauch prüfen.':'Check the pump filter and drain hose.','Störung am Wasserdruck-Sensor.':'Water pressure sensor fault.','Meist ein Fall für den Kundendienst.':'Usually needs a service engineer.','Die Tür ist nicht richtig zu.':'The door is not closed properly.','Tür öffnen, Wäsche aus dem Rand nehmen, fest schließen.':'Open the door, clear laundry from the edge and close it firmly.','Störung am Motor.':'Motor fault.','Störung an der Heizung.':'Heating fault.','Störung in der Elektronik.':'Electronics fault.','Maschine aus- und wieder einschalten. Bleibt der Fehler, Kundendienst rufen.':'Switch the machine off and on again. If the error stays, call service.','Wasser ausgelaufen oder zu viel Schaum.':'Water leak or too much foam.','Wasserhahn zudrehen und auf Wasser im Boden achten.':'Close the tap and look for water in the base.','Dieser Code ist hier nicht bekannt.':'This code is not known here.','In der Bedienungsanleitung nachsehen.':'Look it up in the manual.',
+'Programmnamen':'Programme names','Auf dem Gerät speichern':'Save to device','Gespeichert':'Saved','Speichert':'Saving','Gespeichert. Die Namen gelten jetzt auch in Home Assistant.':'Saved. The names now also apply in Home Assistant.','Die Namen sind zusammen zu lang. Bitte kürzen.':'The names are too long in total. Please shorten them.','Die Namen gelten nach dem Speichern auf jedem Gerät und in Home Assistant.':'Once saved, the names apply on every device and in Home Assistant.','Web-Passwort':'Web password','Neues Passwort':'New password','Neues Passwort wiederholen':'Repeat new password','8 bis 63 Zeichen. Danach fragt der Browser neu nach der Anmeldung, der Benutzer bleibt admin.':'8 to 63 characters. The browser will then ask you to sign in again, the user is still admin.','Zurücksetzen':'Reset','Passwort speichern':'Save password','Die beiden Passwörter sind verschieden.':'The two passwords do not match.','Bitte 8 bis 63 Zeichen eingeben.':'Please enter 8 to 63 characters.','Gespeichert. Melde dich beim nächsten Aufruf mit dem neuen Passwort an.':'Saved. Sign in with the new password next time.','Nicht gespeichert, das Gerät hat nicht geantwortet.':'Not saved, the device did not respond.','Web-Passwort zurücksetzen?':'Reset web password?','Danach gilt wieder das öffentlich bekannte Werkspasswort.':'The publicly known factory password then applies again.','Web-Passwort zurücksetzen':'Reset web password',
+'Funk':'Radio','Bluetooth-Proxy':'Bluetooth proxy','Leitet Bluetooth-Geräte in der Nähe an Home Assistant weiter.':'Forwards nearby Bluetooth devices to Home Assistant.','Status':'Status','Gerätestatus':'Device status','Hinweis vorhanden':'Note available','Arbeitsspeicher knapp: Bluetooth-Proxy ausschalten':'Low on RAM: turn off the Bluetooth proxy','Werkspasswort der Weboberfläche ändern':'Change the factory web password',
+'Letzter Neustart':'Last restart','Strom eingeschaltet':'Power on','Unterspannung':'Low voltage','Absturz':'Crash','Neustart':'Restart','Firmware-Update':'Firmware update','Washery steht unter GPL-3.0, ohne Gewähr. Quelltext und Lizenzen: github.com/mikehr03/washery':'Washery is licensed under the GPL-3.0, without warranty. Source and licenses: github.com/mikehr03/washery','Datei auswählen':'Choose file','Installieren':'Install','Neue Firmware installieren?':'Install new firmware?','Washery startet danach neu. Am besten nicht während eines Waschgangs. Einstellungen und WLAN bleiben erhalten.':'Washery restarts afterwards. Best not during a wash. Settings and Wi-Fi are kept.','Die Datei endet auf .ota.bin und liegt beim neuesten Release auf GitHub. Sie muss zur Platine passen.':'The file ends in .ota.bin and is part of the latest release on GitHub. It has to match the board.','Bitte die Datei nehmen, die auf .ota.bin endet.':'Please use the file that ends in .ota.bin.','Wird übertragen. Bitte warten und die Seite offen lassen.':'Uploading. Please wait and keep this page open.','Installiert. Washery startet neu.':'Installed. Washery is restarting.','Nicht installiert. Bitte noch einmal versuchen.':'Not installed. Please try again.','Lege zuerst ein eigenes Web-Passwort fest.':'Set your own web password first.',
+'Jetzt starten':'Start now','Waschgang jetzt starten?':'Start the wash now?','Die eingestellte Startzeit entfällt, und die Maschine beginnt sofort.':'The delayed start is cancelled and the machine begins right away.','Fernstart':'Remote start','Erst an der Maschine eine Startzeit einstellen':'Set a delayed start on the machine first','Startzeit vorziehen':'Start earlier','Wird gesendet':'Sending','Gestartet':'Started','Gesperrt: Startbefehl noch nicht aufgenommen':'Locked: start command not recorded yet','Gesperrt: Startbefehl nicht erlaubt':'Locked: start command not allowed','Nicht gesendet: erst an der Maschine eine Startzeit einstellen':'Not sent: set a delayed start on the machine first','Nicht gesendet: Tür offen oder Fehler':'Not sent: door open or error','Nicht gesendet: Leitung ist belegt':'Not sent: line is busy','Keine Antwort, bitte an der Maschine nachsehen':'No reply, please check the machine','Nicht gestartet, bitte an der Maschine nachsehen':'Not started, please check the machine','Die Maschine sendet nur Nummern. Dreh das Programmrad langsam durch, jede Nummer erscheint dann hier. Trag den Namen daneben ein.':'The machine only sends numbers. Turn the programme dial slowly and each number will appear here. Enter its name next to it.','Name am Programmrad':'Name on the dial','Noch keine Nummer gelesen.':'No number read yet.',
+'Die Maschine wird mitgelesen':'Listening to the machine','Es kommt etwas an, aber nichts Lesbares':'Something arrives, but nothing readable','Der Bus ist still':'The bus is silent','Verbunden':'Connected','Getrennt':'Disconnected','Ja':'Yes','Nein':'No','Verbindung':'Connection','nur mitlesen, nie senden':'listens only, never sends','liest mit, Fernstart eingebaut':'listens, remote start fitted','Je Minute':'Per minute','je Minute':'per minute','Nachrichten':'Messages','mit gültiger Prüfsumme':'with a valid checksum','Bytes':'Bytes','alles, was ankommt':'everything that arrives','WLAN':'Wi-Fi','am Einbauort':'where it is installed','Gut':'Good','Mittel':'Fair','Schwach':'Weak',
+'Bytes ohne gültige Nachrichten':'Bytes without valid messages','Die Maschine spricht ein anderes Protokoll oder die Leitung ist gestört. Verkabelung nur bei gezogenem Netzstecker prüfen.':'The machine uses a different protocol or the line is noisy. Only check the wiring with the mains plug pulled.','Es kommt nichts an':'Nothing arrives','Ist die Maschine eingeschaltet? Sonst sitzt die DATA-Leitung am falschen Kontakt oder ist lose. Nur bei gezogenem Netzstecker prüfen.':'Is the machine switched on? Otherwise the DATA wire is on the wrong contact or loose. Only check with the mains plug pulled.',
+'Live-Monitor':'Live monitor','Anhalten':'Pause','Weiter':'Resume','Leeren':'Clear','Als Datei sichern':'Save as file','Nachrichten der Motorsteuerung und Lebenszeichen kommen sehr oft und fehlen hier.':'Motor controller messages and heartbeats are very frequent and not shown here.','Hersteller':'Manufacturer','Platine':'Board','AEG, Electrolux, Zanussi':'AEG, Electrolux, Zanussi','Bosch, Siemens, Neff, Constructa':'Bosch, Siemens, Neff, Constructa','MACS-Bus':'MACS bus','D-Bus, noch an keiner Maschine getestet':'D-Bus, not tested on a machine yet','Washery wertet nur aus, was zum gewählten Hersteller passt. Gesendet wird in keinem Fall etwas.':'Washery only evaluates what matches the chosen manufacturer. It never sends anything.','Umstellen':'Switch','Auf AEG/Electrolux umstellen?':'Switch to AEG/Electrolux?','Auf Bosch/Siemens umstellen?':'Switch to Bosch/Siemens?','Passt nur zur Schaltung mit Spannungsteiler, also 5 V auf DATA. Die bisherigen Werte werden geleert, die Programmnamen danach bitte prüfen.':'Only fits the wiring with the voltage divider, so 5 V on DATA. The current values are cleared, please check the programme names afterwards.','Noch an keiner Maschine getestet. VBUS führt 9 bis 13,5 V und darf nie direkt an den ESP, deshalb nur mit passender Adapterplatine. Die bisherigen Werte werden geleert, die Programmnamen danach bitte prüfen.':'Not tested on a machine yet. VBUS carries 9 to 13.5 V and must never go directly to the ESP, so only use it with a suitable adapter board. The current values are cleared, please check the programme names afterwards.',
+'Hersteller noch nicht gewählt':'No manufacturer selected yet','Washery hört nur zu und zeigt noch keine Werte. Unter "System" den Hersteller wählen.':'Washery only listens and shows no values yet. Choose the manufacturer under "System".','Der gewählte Hersteller passt nicht':'The selected manufacturer does not match','Bis zum Umstellen unter "System" zeigt Washery keine Werte.':'Washery shows no values until you switch it under "System".','Dieses Modell ist noch unbekannt':'This model is not known yet','Die Nachrichten sind lesbar, nur ihre Bedeutung fehlt. Im Live-Monitor unter "Bus" lassen sie sich als Datei sichern.':'The messages are readable, only their meaning is missing. You can save them as a file in the live monitor under "Bus".','Bosch/Siemens ist noch ungetestet':'Bosch/Siemens is still untested','Bitte die Werte mit der Anzeige der Maschine vergleichen.':'Please compare the values with the display on the machine.','Maschine erkannt':'Machine detected','liest Washery hier noch nicht':'not read by Washery here yet','Buserkennung':'Bus detection','Busprotokoll':'Bus protocol','Nicht gewählt':'Not selected','Noch nicht gewählt':'Not selected yet','Passt':'Matches','Passt, aber Modell unbekannt':'Matches, but model unknown','Nichts Lesbares':'Nothing readable','Hersteller der Maschine wählen':'Choose the manufacturer of the machine','Gewählter Hersteller passt nicht zur Maschine':'Selected manufacturer does not match the machine','Gesperrt: nur für AEG/Electrolux (MACS)':'Locked: only for AEG/Electrolux (MACS)','Nicht gesendet: Maschine noch nicht erkannt':'Not sent: machine not detected yet','alle':'all','Leistungsteil':'Power module','Unwuchtsensor':'Unbalance sensor','WLAN-Modul':'Wi-Fi module','Optionen':'Options','Drehzahl':'Spin speed','Einstellungen':'Settings','Netzwerk':'Network',
+'Noch keine Nachricht seit dem Öffnen der Seite.':'No message since you opened this page.','Hauptplatine':'Main board','Motor':'Motor','Bedienfeld':'Front panel','Aufwecken':'Wake-up','Startdaten':'Start data','Befehl':'Command','Zustand':'State','Fehlercode':'Error code',
+'Verlauf seit dem Öffnen':'History since opening','Der Verlauf beginnt mit dem Öffnen der Seite.':'The history starts when you open this page.','Ältere Werte findest du in Home Assistant.':'You can find older values in Home Assistant.',
+'Alles in Ordnung':'All good','Laufzeit':'Uptime','seit dem letzten Start':'since the last start','Speicher':'Memory','Frei':'Free','Arbeitsspeicher':'RAM','Maschine verbunden':'Machine connected','Gerät':'Device','Name':'Name','IP-Adresse':'IP address','Firmware':'Firmware','Aktionen':'Actions','Neu starten':'Restart','Safe Mode':'Safe mode','Technik':'Technical','Alle Messwerte':'All readings','Protokoll':'Log','an':'on','aus':'off',
+'Washery neu starten?':'Restart Washery?','Die Waschmaschine läuft normal weiter. Die Werte sind nach etwa einer Minute wieder da.':'The washing machine keeps running normally. Values return after about a minute.','Im Safe Mode starten?':'Start in safe mode?','Das Gerät liest dann nicht mit und nimmt nur neue Firmware an. Nach einigen Minuten startet es wieder normal.':'The device will not listen and only accepts new firmware. After a few minutes it starts normally again.','Safe Mode starten':'Start safe mode','Das hat nicht geklappt':'That did not work','Das Gerät hat nicht geantwortet. Prüfe die Verbindung und versuche es noch einmal.':'The device did not respond. Check the connection and try again.',
+'Programmnummer':'Programme number','Temperatur eingestellt':'Selected temperature','Schleuderdrehzahl eingestellt':'Selected spin speed','Letzter Fehlercode':'Last error code','Phase':'Phase','Tür verriegelt':'Door locked','Bus verbunden':'Bus connected','Bus Bytes je Minute':'Bus bytes per minute','Bus gültige Nachrichten je Minute':'Valid bus messages per minute','Zustand Rohdaten':'State, raw data','Einstellungen Rohdaten':'Settings, raw data','WLAN-Signal':'Wi-Fi signal','Freier Arbeitsspeicher':'Free RAM','ESPHome Version':'ESPHome version'
+};
+const MUSTER=[
+[/Fehler (E[0-9A-F]+): (.*)/,m=>'Error '+m[1]+': '+U(m[2])],
+[/Fehler (E[0-9A-F]+)/,m=>'Error '+m[1]],
+[/fertig gegen (.*)/,m=>'done around '+m[1]],
+[/gegen (.*)/,m=>'around '+m[1]],
+[/Nummer ([0-9]+)/,m=>'Number '+m[1]],
+[/Nr\. ([0-9]+)/,m=>'No. '+m[1]],
+[/im Schnitt (.*) Std je Wäsche/,m=>'on average '+m[1]+' h per wash'],
+[/Verlauf (.*)/,m=>'History: '+U(m[1])],
+[/Programm ([0-9]+)/,m=>'Programme '+m[1]],
+[/Phase ([0-9]+)/,m=>'Phase '+m[1]],
+[/Zustand ([0-9]+)/,m=>'State '+m[1]],
+[/(.*) → (.*)/,m=>U(m[1])+' → '+U(m[2])],
+[/(.*) · (.*)/,m=>m[0].split(' · ').map(U).join(' · ')],
+[/(.*); (.*)/,m=>m[0].split('; ').map(U).join('; ')],
+[/Einrichtung nötig: mit Hotspot (.*) verbinden/,m=>'Setup needed: connect to hotspot '+m[1]],
+[/Kein WLAN: Router prüfen oder über Hotspot (.*) neu einrichten/,m=>'No Wi-Fi: check the router or set it up again via hotspot '+m[1]],
+[/Nicht gewählt, erkannt: (.*)/,m=>'Not selected, detected: '+m[1]],
+[/Passt nicht, erkannt: (.*)/,m=>'Does not match, detected: '+m[1]],
+[/Erkannt wurde (.*)\. Unter "System" bestätigen\./,m=>'Detected: '+m[1]+'. Confirm it under "System".'],
+[/Auf der Leitung wurde (.*) erkannt\. (.*)/,m=>'Detected on the line: '+m[1]+'. '+U(m[2])],
+[/an (.*)/,m=>'to '+U(m[1])],
+[/([^.]+\.) (.+\.)/,m=>U(m[1])+' '+U(m[2])]
+];
+let sprache='de';
+try{
+const u=new URL(location.href),p=u.searchParams.get('sprache');
+sprache=p||localStorage.getItem('sprache')||(navigator.language||'de').slice(0,2);
+if(p){localStorage.setItem('sprache',p);u.searchParams.delete('sprache');history.replaceState(null,'',u)}
+}catch(e){}
+if(sprache!=='de')sprache='en';
+const LOC=()=>sprache==='de'?'de-DE':'en-GB';
+function U(s){
+if(sprache==='de')return s;
+if(s in EN)return EN[s];
+for(const [r,f] of MUSTER){const m=r.exec(s);if(m&&m[0]===s)return f(m)}
+return s;
+}
+function knoten(n){
+const p=n.parentElement;
+if(!p||p.closest('[data-fest],pre,script,style'))return;
+if(sprache==='de'){if(n.deutsch!=null&&n.data===n.englisch)n.data=n.deutsch;return}
+const a=n.data,s=a.trim();if(!s||a===n.englisch)return;
+const e=U(s);if(e===s)return;
+n.deutsch=a;n.englisch=a.replace(s,()=>e);n.data=n.englisch;
+}
+function merkmal(x){
+const a=x.getAttribute('aria-label');if(!a)return;
+if(sprache==='de'){if(x.englisch===a)x.setAttribute('aria-label',x.deutsch);return}
+const e=U(a);if(a===x.englisch||e===a)return;
+x.deutsch=a;x.englisch=e;x.setAttribute('aria-label',e);
+}
+function uebersetzen(w){
+if(w.nodeType===3)return knoten(w);
+if(w.nodeType!==1)return;
+if(w.hasAttribute('aria-label'))merkmal(w);
+w.querySelectorAll('[aria-label]').forEach(merkmal);
+const t=document.createTreeWalker(w,4);while(t.nextNode())knoten(t.currentNode);
+}
+function spracheZeigen(){
+document.documentElement.lang=sprache;
+const k=document.querySelector('.sprache');k.textContent=sprache==='de'?'EN':'DE';k.setAttribute('aria-label',sprache==='de'?'English':'Deutsch');k.lang=sprache==='de'?'en':'de';
+uebersetzen(document.body);
+}
+new MutationObserver(l=>l.forEach(m=>m.type==='attributes'?merkmal(m.target):m.addedNodes.forEach(uebersetzen))).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-label']});
+document.querySelector('.sprache').addEventListener('click',()=>{
+sprache=sprache==='de'?'en':'de';try{localStorage.setItem('sprache',sprache)}catch(e){}
+spracheZeigen();if(typeof zeichnen==='function')zeichnen();
+});
+spracheZeigen();
+
+const ICON={
+'washing-machine':'M14.83,11.17C16.39,12.73 16.39,15.27 14.83,16.83C13.27,18.39 10.73,18.39 9.17,16.83L14.83,11.17M6,2H18A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2M7,4A1,1 0 0,0 6,5A1,1 0 0,0 7,6A1,1 0 0,0 8,5A1,1 0 0,0 7,4M10,4A1,1 0 0,0 9,5A1,1 0 0,0 10,6A1,1 0 0,0 11,5A1,1 0 0,0 10,4M12,8A6,6 0 0,0 6,14A6,6 0 0,0 12,20A6,6 0 0,0 18,14A6,6 0 0,0 12,8Z',
+'format-list-numbered':'M7,13V11H21V13H7M7,19V17H21V19H7M7,7V5H21V7H7M3,8V5H2V4H4V8H3M2,17V16H5V20H2V19H4V18.5H3V17.5H4V17H2M4.25,10A0.75,0.75 0 0,1 5,10.75C5,10.95 4.92,11.14 4.79,11.27L3.12,13H5V14H2V13.08L4,11H2V10H4.25Z',
+'thermometer':'M15 13V5A3 3 0 0 0 9 5V13A5 5 0 1 0 15 13M12 4A1 1 0 0 1 13 5V8H11V5A1 1 0 0 1 12 4Z',
+'rotate-right':'M16.89,15.5L18.31,16.89C19.21,15.73 19.76,14.39 19.93,13H17.91C17.77,13.87 17.43,14.72 16.89,15.5M13,17.9V19.92C14.39,19.75 15.74,19.21 16.9,18.31L15.46,16.87C14.71,17.41 13.87,17.76 13,17.9M19.93,11C19.76,9.61 19.21,8.27 18.31,7.11L16.89,8.53C17.43,9.28 17.77,10.13 17.91,11M15.55,5.55L11,1V4.07C7.06,4.56 4,7.92 4,12C4,16.08 7.05,19.44 11,19.93V17.91C8.16,17.43 6,14.97 6,12C6,9.03 8.16,6.57 11,6.09V10L15.55,5.55Z',
+'door':'M8,3C6.89,3 6,3.89 6,5V21H18V5C18,3.89 17.11,3 16,3H8M8,5H16V19H8V5M13,11V13H15V11H13Z',
+'lock-outline':'M12,17C10.89,17 10,16.1 10,15C10,13.89 10.89,13 12,13A2,2 0 0,1 14,15A2,2 0 0,1 12,17M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10C4,8.89 4.89,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z',
+'lock-open-variant-outline':'M10 13C11.1 13 12 13.89 12 15C12 16.11 11.11 17 10 17S8 16.11 8 15 8.9 13 10 13M18 1C15.24 1 13 3.24 13 6V8H4C2.9 8 2 8.9 2 10V20C2 21.1 2.9 22 4 22H16C17.1 22 18 21.1 18 20V10C18 8.9 17.1 8 16 8H15V6C15 4.34 16.34 3 18 3S21 4.34 21 6V8H23V6C23 3.24 20.76 1 18 1M16 10V20H4V10H16Z',
+'counter':'M4,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M4,6V18H11V6H4M20,18V6H18.76C19,6.54 18.95,7.07 18.95,7.13C18.88,7.8 18.41,8.5 18.24,8.75L15.91,11.3L19.23,11.28L19.24,12.5L14.04,12.47L14,11.47C14,11.47 17.05,8.24 17.2,7.95C17.34,7.67 17.91,6 16.5,6C15.27,6.05 15.41,7.3 15.41,7.3L13.87,7.31C13.87,7.31 13.88,6.65 14.25,6H13V18H15.58L15.57,17.14L16.54,17.13C16.54,17.13 17.45,16.97 17.46,16.08C17.5,15.08 16.65,15.08 16.5,15.08C16.37,15.08 15.43,15.13 15.43,15.95H13.91C13.91,15.95 13.95,13.89 16.5,13.89C19.1,13.89 18.96,15.91 18.96,15.91C18.96,15.91 19,17.16 17.85,17.63L18.37,18H20M8.92,16H7.42V10.2L5.62,10.76V9.53L8.76,8.41H8.92V16Z',
+'clock-outline':'M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z',
+'alert-circle-outline':'M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z',
+'shield-check-outline':'M21,11C21,16.55 17.16,21.74 12,23C6.84,21.74 3,16.55 3,11V5L12,1L21,5V11M12,21C15.75,20 19,15.54 19,11.22V6.3L12,3.18L5,6.3V11.22C5,15.54 8.25,20 12,21M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9',
+'history':'M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3',
+'swap-horizontal':'M21,9L17,5V8H10V10H17V13M7,11L3,15L7,19V16H14V14H7V11Z',
+'check-network-outline':'M15,20A1,1 0 0,0 14,19H13V17H17A2,2 0 0,0 19,15V5A2,2 0 0,0 17,3H7A2,2 0 0,0 5,5V15A2,2 0 0,0 7,17H11V19H10A1,1 0 0,0 9,20H2V22H9A1,1 0 0,0 10,23H14A1,1 0 0,0 15,22H22V20H15M7,15V5H17V15H7M8,10.37L9.24,9.13L10.93,10.83L14.76,7L16,8.5L10.93,13.57L8,10.37Z',
+'connection':'M21.4 7.5C22.2 8.3 22.2 9.6 21.4 10.3L18.6 13.1L10.8 5.3L13.6 2.5C14.4 1.7 15.7 1.7 16.4 2.5L18.2 4.3L21.2 1.3L22.6 2.7L19.6 5.7L21.4 7.5M15.6 13.3L14.2 11.9L11.4 14.7L9.3 12.6L12.1 9.8L10.7 8.4L7.9 11.2L6.4 9.8L3.6 12.6C2.8 13.4 2.8 14.7 3.6 15.4L5.4 17.2L1.4 21.2L2.8 22.6L6.8 18.6L8.6 20.4C9.4 21.2 10.7 21.2 11.4 20.4L14.2 17.6L12.8 16.2L15.6 13.3Z',
+'wifi':'M12,21L15.6,16.2C14.6,15.45 13.35,15 12,15C10.65,15 9.4,15.45 8.4,16.2L12,21M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C14.03,12 15.9,12.67 17.4,13.8L19.2,11.4C17.19,9.89 14.7,9 12,9Z',
+'chip':'M6,4H18V5H21V7H18V9H21V11H18V13H21V15H18V17H21V19H18V20H6V19H3V17H6V15H3V13H6V11H3V9H6V7H3V5H6V4M11,15V18H12V15H11M13,15V18H14V15H13M15,15V18H16V15H15Z',
+'wrench-outline':'M22.61,19L13.53,9.91C14.46,7.57 14,4.81 12.09,2.91C9.79,0.61 6.21,0.4 3.66,2.26L7.5,6.11L6.08,7.5L2.25,3.69C0.39,6.23 0.6,9.82 2.9,12.11C4.76,13.97 7.47,14.46 9.79,13.59L18.9,22.7C19.29,23.09 19.92,23.09 20.31,22.7L22.61,20.4C23,20 23,19.39 22.61,19M19.61,20.59L10.15,11.13C9.54,11.58 8.86,11.85 8.15,11.95C6.79,12.15 5.36,11.74 4.32,10.7C3.37,9.76 2.93,8.5 3,7.26L6.09,10.35L10.33,6.11L7.24,3C8.5,2.95 9.73,3.39 10.68,4.33C11.76,5.41 12.17,6.9 11.92,8.29C11.8,9 11.5,9.66 11.04,10.25L20.5,19.7L19.61,20.59Z',
+'tshirt-crew-outline':'M16,21H8A1,1 0 0,1 7,20V12.07L5.7,13.12C5.31,13.5 4.68,13.5 4.29,13.12L1.46,10.29C1.07,9.9 1.07,9.27 1.46,8.88L7.34,3H9C9,4.1 10.34,5 12,5C13.66,5 15,4.1 15,3H16.66L22.54,8.88C22.93,9.27 22.93,9.9 22.54,10.29L19.71,13.12C19.32,13.5 18.69,13.5 18.3,13.12L17,12.07V20A1,1 0 0,1 16,21M20.42,9.58L16.11,5.28C15.8,5.63 15.43,5.94 15,6.2C14.16,6.7 13.13,7 12,7C10.3,7 8.79,6.32 7.89,5.28L3.58,9.58L5,11L8,9H9V19H15V9H16L19,11L20.42,9.58Z',
+'information-outline':'M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z'};
+const icon=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[n]+'"/></svg>';
+const el=(s,w)=>(w||document).querySelector(s), alle=(s,w)=>[...(w||document).querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const merken=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+
+const E={}, verlauf={}, protokoll=[], rahmen=[];
+let titel='Washery', platine='', online=false, letztes=0, quelle, geplant=false, seite='waesche', graph='Bus gültige Nachrichten je Minute', angehalten=false, fertigUm=0, startUm=0;
+
+const roh=k=>E[k]&&E[k].value;
+const zahl=k=>{const v=roh('sensor/'+k);return v==null||v==='NaN'||v===''?NaN:+v};
+const text=k=>roh('text_sensor/'+k)||'';
+const an=k=>roh('binary_sensor/'+k)===true;
+const de=(v,n)=>isNaN(v)?'–':v.toLocaleString(LOC(),{minimumFractionDigits:n||0,maximumFractionDigits:n||0});
+const uhr=t=>new Date(t).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+const hmm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
+const dauer=s=>{const t=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return t?[de(t+Math.floor(h/2.4)/10,1),'Tage']:h?[h+':'+String(m).padStart(2,'0'),'Std']:[m,'Min']};
+
+const bus=()=>an('Bus verbunden');
+const zustand=()=>bus()?text('Zustand'):'';
+const wach=()=>!!zustand()&&zustand()!=='Aus';
+const gewaehlt=()=>bus()&&zustand()!=='Aus';
+const fehler=()=>{const f=text('Fehlercode');return bus()&&f&&f!=='Keiner'?f:''};
+
+const FEHLER=[
+['E1','E1x','Es kommt zu wenig Wasser.','Wasserhahn, Zulaufschlauch und Sieb prüfen.'],
+['E2','E2x','Das Wasser läuft nicht ab.','Pumpensieb und Ablaufschlauch prüfen.'],
+['E3','E3x','Störung am Wasserdruck-Sensor.','Meist ein Fall für den Kundendienst.'],
+['E4','E4x','Die Tür ist nicht richtig zu.','Tür öffnen, Wäsche aus dem Rand nehmen, fest schließen.'],
+['E5','E5x','Störung am Motor.','Meist ein Fall für den Kundendienst.'],
+['E6','E6x','Störung an der Heizung.','Meist ein Fall für den Kundendienst.'],
+['E9','E9x','Störung in der Elektronik.','Maschine aus- und wieder einschalten. Bleibt der Fehler, Kundendienst rufen.'],
+['EF','EFx','Wasser ausgelaufen oder zu viel Schaum.','Wasserhahn zudrehen und auf Wasser im Boden achten.']];
+const erklaerung=c=>FEHLER.find(f=>c.startsWith(f[0]))||['','','Dieser Code ist hier nicht bekannt.','In der Bedienungsanleitung nachsehen.'];
+const PROTOKOLLE={macs:['AEG/Electrolux (MACS)','AEG, Electrolux, Zanussi','MACS-Bus','Auf AEG/Electrolux umstellen?','Passt nur zur Schaltung mit Spannungsteiler, also 5 V auf DATA. Die bisherigen Werte werden geleert, die Programmnamen danach bitte prüfen.'],
+dbus:['Bosch/Siemens (D-Bus)','Bosch, Siemens, Neff, Constructa','D-Bus, noch an keiner Maschine getestet','Auf Bosch/Siemens umstellen?','Noch an keiner Maschine getestet. VBUS führt 9 bis 13,5 V und darf nie direkt an den ESP, deshalb nur mit passender Adapterplatine. Die bisherigen Werte werden geleert, die Programmnamen danach bitte prüfen.']};
+const wahl=()=>{const v=roh('select/Busprotokoll');return v==null||v===PROTOKOLLE.macs[0]?'macs':v===PROTOKOLLE.dbus[0]?'dbus':''};
+const KNOTEN=['alle','Leistungsteil','Bedienfeld','Motor','Unwuchtsensor'],DARTEN={'1410-04':'Temperatur','1410-05':'Programm','1410-06':'Drehzahl','1410-07':'Optionen','1110-01':'Zustand','1110-06':'Einstellungen','2110-00':'Tür','2110-02':'Restzeit','2110-03':'Phase','2610-20':'Phase','2611-01':'Zustand','2612-00':'Tür','2A16-00':'Restzeit'};
+const TEILNEHMER={0x21:'Hauptplatine',0x25:'Motor',0x2A:'Bedienfeld'};
+const ARTEN={0x10:'Aufwecken',0x11:'Startdaten',0x50:'Programm',0x51:'Befehl',0x52:'Zustand',0x56:'Zeiten',0x57:'Fehlercode',0x5F:'Lebenszeichen'};
+const hex=b=>b.toString(16).toUpperCase().padStart(2,'0');
+const OPTIONEN=['Vorwäsche','Flecken','Extra Spülen','Leichtbügeln','Soft Plus'];
+const REIHENFOLGE={'Bus gültige Nachrichten je Minute':['Nachrichten','je Minute',0],'Bus Bytes je Minute':['Bytes','je Minute',0],'WLAN-Signal':['WLAN','dBm',0]};
+const TASTEN={
+'button/Web-Passwort zurücksetzen':['Web-Passwort zurücksetzen?','Danach gilt wieder das öffentlich bekannte Werkspasswort.','Zurücksetzen'],
+'button/Jetzt starten':['Waschgang jetzt starten?','Die eingestellte Startzeit entfällt, und die Maschine beginnt sofort.','Jetzt starten'],
+'button/Neustart':['Washery neu starten?','Die Waschmaschine läuft normal weiter. Die Werte sind nach etwa einer Minute wieder da.','Neu starten'],
+'button/Safe Mode':['Im Safe Mode starten?','Das Gerät liest dann nicht mit und nimmt nur neue Firmware an. Nach einigen Minuten startet es wieder normal.','Safe Mode starten']};
+const falsch=()=>!wahl()?'Hersteller noch nicht gewählt':text('Buserkennung').startsWith('Passt nicht')?'Der gewählte Hersteller passt nicht':'';
+function busmeldung(){
+const t=text('Buserkennung'),was=t.split('erkannt: ')[1],p=wahl();
+if(!p)return warnung('Hersteller noch nicht gewählt',was?'Erkannt wurde '+was+'. Unter "System" bestätigen.':'Washery hört nur zu und zeigt noch keine Werte. Unter "System" den Hersteller wählen.');
+if(t.startsWith('Passt nicht'))return warnung('Der gewählte Hersteller passt nicht','Auf der Leitung wurde '+was+' erkannt. Bis zum Umstellen unter "System" zeigt Washery keine Werte.',1);
+if(t.endsWith('Modell unbekannt'))return warnung('Dieses Modell ist noch unbekannt','Die Nachrichten sind lesbar, nur ihre Bedeutung fehlt. Im Live-Monitor unter "Bus" lassen sie sich als Datei sichern.');
+return '';
+}
+const SEITEN={waesche:['Wäsche','tshirt-crew-outline'],maschine:['Maschine','washing-machine'],bus:['Bus','swap-horizontal'],system:['System','wrench-outline']};
+let nummern=merken('washery-programme')||{}, geraetNamen=null, otaDa=false;
+
+const taste=(k,name)=>'<button data-taste="'+k+'">'+name+'</button>';
+const HTML={
+waesche:()=>'<div data-bau="meldung"></div><section data-fernstart hidden><h2>Fernstart</h2><div class="karte"><div class="reihe erste"><div><div class="name">Startzeit vorziehen</div><div class="info" data-bau="fernstart"></div></div><button class="voll" data-taste="button/Jetzt starten">Jetzt starten</button></div></div></section><section><h2>Ablauf</h2><div class="karte ablauf" data-bau="ablauf"></div></section>'+
+'<section><h2>Zeiten</h2><div class="karte daten" data-bau="zeiten"></div></section>'+
+'<section><h2>Zusatzfunktionen</h2><div class="karte chips" data-bau="optionen"></div></section>',
+maschine:()=>'<section data-codes><h2>Fehlercodes</h2><div class="karte liste codes" data-bau="codes"></div></section>'+
+'<section><h2>Programmnamen</h2><div class="karte"><p class="hinweis" style="margin:0 0 14px">Die Maschine sendet nur Nummern. Dreh das Programmrad langsam durch, jede Nummer erscheint dann hier. Trag den Namen daneben ein.</p><div class="nummern"></div><div class="knoepfe" style="margin-top:14px" data-zeile hidden><button class="voll" data-tu="namen">Auf dem Gerät speichern</button></div><p class="hinweis" data-namen data-zeile hidden>Die Namen gelten nach dem Speichern auf jedem Gerät und in Home Assistant.</p></div></section>',
+bus:()=>'<div data-bau="diagnose"></div><section><h2>Live-Monitor</h2><div class="karte"><div class="chips"><button data-tu="anhalten"></button><button data-tu="leeren">Leeren</button><button data-tu="sichern">Als Datei sichern</button></div><div class="monitor" tabindex="0" role="log" aria-label="Live-Monitor" aria-live="off"></div><p class="hinweis">Nachrichten der Motorsteuerung und Lebenszeichen kommen sehr oft und fehlen hier.</p></div></section>'+
+'<section><h2>Verlauf seit dem Öffnen</h2><div class="karte"><div class="chips" data-bau="chips"></div><div class="graph"></div></div></section>',
+system:()=>'<section><h2>Gerät</h2><div class="karte liste" data-bau="geraet"></div></section>'+
+'<section data-hersteller hidden><h2>Hersteller</h2><div class="karte"><div class="waehlen">'+Object.entries(PROTOKOLLE).map(([k,v])=>'<button data-protokoll="'+k+'"><span>'+v[1]+'</span><small>'+v[2]+'</small></button>').join('')+'</div><p class="hinweis">Washery wertet nur aus, was zum gewählten Hersteller passt. Gesendet wird in keinem Fall etwas.</p></div></section>'+
+'<section data-funk hidden><h2>Funk</h2><div class="karte"><label class="reihe erste"><span><span class="name">Bluetooth-Proxy</span><br><span class="info">Leitet Bluetooth-Geräte in der Nähe an Home Assistant weiter.</span></span><input type="checkbox" class="schalter" data-schalter="switch/Bluetooth-Proxy"></label></div></section>'+
+'<section data-passwort hidden><h2>Web-Passwort</h2><form class="karte"><input class="feld" type="text" name="username" value="admin" autocomplete="username" hidden><div class="reihe breit erste"><label class="name" for="p1">Neues Passwort</label><input class="feld" type="password" minlength="8" maxlength="63" required autocomplete="new-password" name="p1"></div><div class="reihe breit"><label class="name" for="p2">Neues Passwort wiederholen</label><input class="feld" type="password" minlength="8" maxlength="63" required autocomplete="new-password" name="p2"></div><p class="hinweis" data-pw>8 bis 63 Zeichen. Danach fragt der Browser neu nach der Anmeldung, der Benutzer bleibt admin.</p><div class="knoepfe" style="margin-top:14px">'+taste('button/Web-Passwort zurücksetzen','Zurücksetzen')+'<button class="voll">Passwort speichern</button></div></form></section>'+
+'<section data-update hidden><h2>Firmware-Update</h2><form class="karte"><input type="file" name="datei" accept=".bin" required aria-label="Datei auswählen"><p class="hinweis" data-up>Die Datei endet auf .ota.bin und liegt beim neuesten Release auf GitHub. Sie muss zur Platine passen.</p><div class="knoepfe" style="margin-top:14px"><button class="voll">Installieren</button></div></form></section>'+
+'<section><h2>Aktionen</h2><div class="karte chips">'+taste('button/Neustart','Neu starten')+taste('button/Safe Mode','Safe Mode')+'</div></section>'+
+'<section><h2>Technik</h2><details class="karte" data-alle><summary>Alle Messwerte</summary><div class="liste"></div></details><details class="karte" data-log><summary>Protokoll</summary><pre></pre></details><p class="hinweis">Washery steht unter GPL-3.0, ohne Gewähr. Quelltext und Lizenzen: github.com/mikehr03/washery</p></section>'
+};
+const welle=(y,h)=>{let d='M-90 '+y;for(let x=-90;x<170;x+=40)d+='q20 '+h+' 40 0';return d+'V170H-90Z'};
+const TROMMEL='<svg class="trommel" viewBox="-116 -116 232 232" role="img" data-lauf="aus"><defs><linearGradient id="v"><stop stop-color="#22c5cf"/><stop offset="1" stop-color="#4ff0b8"/></linearGradient><radialGradient id="glas" cy=".35"><stop stop-color="#23393b"/><stop offset="1" stop-color="#0c1517"/></radialGradient><radialGradient id="schein"><stop offset=".6" stop-color="#36e2c4" stop-opacity=".28"/><stop offset="1" stop-color="#36e2c4" stop-opacity="0"/></radialGradient><clipPath id="rund"><circle r="82"/></clipPath></defs>'+
+'<circle class="schein" r="150" fill="url(#schein)"/><circle r="104" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="9"/><circle class="bogen" r="104" fill="none" stroke="url(#v)" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100 200" stroke-dashoffset="100" transform="rotate(-90)"/>'+
+'<circle r="90" fill="#26333a"/><circle r="82" fill="url(#glas)"/><g clip-path="url(#rund)"><g class="korb">'+
+[0,120,240].map(w=>'<path transform="rotate('+w+')" fill="#fff" fill-opacity=".09" d="M-13-82L-7-56Q0-50 7-56L13-82Z"/>').join('')+
+[...Array(24)].map((_,i)=>i%8===0?'':'<circle transform="rotate('+i*15+')" cy="-71" r="2.1" fill="#fff" fill-opacity=".13"/>').join('')+'</g>'+
+'<g class="wasser" style="transform:translateY(90px)"><path class="w2" fill="#22c5cf" fill-opacity=".28" d="'+welle(-4,-13)+'"/><path class="w1" fill="#36e2c4" fill-opacity=".3" d="'+welle(2,-15)+'"/></g></g>'+
+'<path d="M-58-46A74 74 0 0 1-20-71" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>'+
+'<text class="t0" y="-24"></text><text class="t1" y="13"></text><text class="t2" y="35"></text></svg>';
+
+el('main').innerHTML=Object.keys(SEITEN).map(s=>'<div class="seite" data-seite="'+s+'" hidden><aside>'+(s==='waesche'?'<div data-kopf></div>'+TROMMEL+'<div class="kacheln"></div>':'')+'</aside><div class="haupt">'+HTML[s]()+'</div></div>').join('');
+el('.nav').innerHTML=Object.entries(SEITEN).map(([s,d])=>'<a href="#'+s+'">'+icon(d[1])+d[0]+'</a>').join('');
+
+const setze=(q,h)=>{if(q&&q.alt!==h){q.alt=h;q.innerHTML=h}};
+const bau=(n,h)=>setze(el('[data-bau='+n+']'),h);
+const kachel=(ic,status,st,wert,einheit,name,info,fest)=>'<div class="kachel'+(st==='warn'||st==='bad'?' t-'+st:'')+'"><div class="oben '+(st==='warn'||st==='bad'?'c-'+st:'')+'">'+icon(ic)+'<b class="'+(st?'c-'+st:'')+'">'+esc(status)+'</b></div><div class="gross"'+(String(wert).length>9?' style="font-size:19px;line-height:1.25"':'')+(fest?' data-fest':'')+'>'+esc(wert)+(einheit&&wert!=='–'?'<small>'+esc(einheit)+'</small>':'')+'</div><div class="name">'+name+'</div><div class="info">'+esc(info||'')+'</div></div>';
+const kopf=(titelzeile,lage,st,zusatz)=>'<div class="auge">'+esc(new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}))+' · <span data-fest>'+esc(titel)+'</span></div><h1>'+titelzeile+'</h1><div class="lage"><i class="punkt"'+(st==='warn'||st==='bad'?' style="background:var(--'+st+')"':'')+'></i><div>'+esc(lage)+(zusatz?' <span>'+esc(zusatz)+'</span>':'')+'</div></div>';
+const warnung=(t,i,schlimm)=>'<div class="karte warnung'+(schlimm?' schlimm':'')+'">'+icon('alert-circle-outline')+'<div><h3>'+esc(t)+'</h3><div class="info">'+esc(i)+'</div></div></div>';
+const netz=s=>isNaN(s)?['–','']:s>-72?['Gut','ok']:s>-80?['Mittel','warn']:['Schwach','bad'];
+const eigen=n=>(nummern[n]||'').trim();
+function programm(){
+const n=zahl('Programmnummer'),t=text('Programm');
+if(isNaN(n))return ['–','',false];
+const name=eigen(n)||(t&&t!=='Programm '+n?t:'');
+return name?[name,'Nummer '+n,true]:['Nr. '+n,'noch ohne Namen',false];
+}
+const quelleDa=()=>online||Object.keys(E).length>0;
+
+const MALEN={
+waesche(){
+const z=zustand(),f=fehler(),r=zahl('Restzeit'),w=wach(),lauf=z==='Läuft',ph=text('Phase'),v=zahl('Fortschritt'),vor=zahl('Start in');
+const lage=!E['binary_sensor/Bus verbunden']?'Warte auf Daten':falsch()||!bus()?falsch()||'Keine Daten von der Maschine':f?'Fehler '+f:z||'Warte auf Daten';
+setze(el('[data-kopf]'),kopf('Wäsche',lage,f||z==='Fehler'?'bad':!bus()||z==='Pause'?'warn':'',(lauf||z==='Pause')&&ph!=='-'?ph:''));
+let t0='',t1='–',t2='';
+if(f){t0='Fehler';t1=f}
+else if(z==='Fertig'){t1='Fertig'}
+else if(z==='Aus'){t1='Aus'}
+else if(z==='Startzeitvorwahl'){t0=isNaN(vor)?'':'Start in';t1=isNaN(vor)?'–':hmm(vor);t2=vor>0?'gegen '+uhr(startUm):''}
+else if((lauf||z==='Pause'||z==='Bereit')&&r>0){t0=z==='Bereit'?'Dauer':z==='Pause'?'Pause':'Noch';t1=hmm(r);t2=lauf?'fertig gegen '+uhr(fertigUm):'Std'}
+else if(z==='Tür wird entriegelt'){t0='Gleich';t1='Fertig';t2='Tür wird entriegelt'}
+else if(lauf||z==='Pause'){t1=lauf?'Läuft':'Pause'}
+const s=el('.trommel'),dreht=!f&&lauf&&ph!=='Wartet';
+const setT=(k,x)=>{const q=el(k,s);if(q.roh!==x+sprache){q.roh=x+sprache;q.textContent=U(x);q.deutsch=null}};
+setT('.t0',t0);setT('.t1',t1);setT('.t2',t2);
+el('.t1',s).style.fontSize=t1.length>5?'29px':'';
+s.dataset.lauf=!dreht?'aus':ph==='Schleudern'?'schleudern':'waschen';
+s.setAttribute('aria-label',[t0,t1,t2].filter(Boolean).map(U).join(' '));
+el('.wasser',s).style.transform='translateY('+(!w||z==='Bereit'||z==='Fertig'||z==='Startzeitvorwahl'?96:ph==='Schleudern'?62:ph==='Spülen'?22:34)+'px)';
+const b=el('.bogen',s);b.style.strokeDashoffset=f?0:100-(isNaN(v)||!w?0:Math.max(v,.01));b.style.stroke=f?'var(--bad)':'';b.style.opacity=f||(w&&v>0)?1:0;
+el('.schein',s).style.opacity=lauf||z==='Fertig'?1:.25;
+const g=gewaehlt(),p=g?programm():['–','',false],tu=an('Tür'),zu=an('Tür verriegelt');
+setze(el('[data-seite=waesche] .kacheln'),
+kachel('format-list-numbered','Programm','',p[0],'','Programm',p[1],p[2])+
+kachel('thermometer','Gewählt','',g?de(zahl('Temperatur eingestellt')):'–','°C','Temperatur','')+
+kachel('rotate-right','Gewählt','',g?de(zahl('Schleuderdrehzahl eingestellt')):'–','U/min','Schleudern','')+
+kachel(!w?'door':zu?'lock-outline':'lock-open-variant-outline',!w?'–':zu?'Verriegelt':'Entriegelt',w&&zu?'ok':'',!w?'–':tu?'Offen':'Zu','','Tür',w&&z==='Fertig'&&!zu?'Wäsche kann raus':''));
+const e=erklaerung(f),fern=text('Fernstart');
+el('[data-fernstart]').hidden=!E['button/Jetzt starten']||!['Startzeitvorwahl','Bereit'].includes(z);
+bau('fernstart',esc(fern&&fern!=='Bereit'?fern:z==='Startzeitvorwahl'?'Bereit':'Nicht gesendet: erst an der Maschine eine Startzeit einstellen').replace('Nicht gesendet: erst an der Maschine eine Startzeit einstellen','Erst an der Maschine eine Startzeit einstellen'));
+el('[data-taste="button/Jetzt starten"]').disabled=!online||z!=='Startzeitvorwahl'||fern.startsWith('Gesperrt');
+bau('meldung',f?warnung('Fehler '+f+': '+e[2],e[3],1):busmeldung()||(E['binary_sensor/Bus verbunden']&&!bus()?warnung('Keine Daten von der Maschine','Ist sie eingeschaltet? Unter "Bus" steht, ob überhaupt etwas ankommt.'):''));
+const st=['Vorwäsche','Waschen','Spülen','Schleudern'].filter((x,i)=>i||(w&&(an('Vorwäsche')||ph==='Vorwäsche'))),i=lauf||z==='Pause'?st.indexOf(ph):z==='Fertig'||z==='Tür wird entriegelt'?9:-1;
+bau('ablauf',st.map((x,j)=>'<div class="'+(j<i?'war':j===i?'jetzt':'')+'"'+(j===i?' aria-current="step"':'')+'><i></i>'+x+'</div>').join(''));
+const d=(a,u,n)=>'<div><span class="wert">'+a+(u&&a!=='–'?'<small>'+u+'</small>':'')+'</span><div>'+n+'</div></div>';
+const l=lauf||z==='Pause';
+bau('zeiten',d(w&&r>0&&z!=='Fertig'?hmm(r):'–','Std','Restzeit')+d(lauf&&r>0?uhr(fertigUm):'–','','Fertig gegen')+d(l||z==='Fertig'?de(v):'–','%','Fortschritt')+d(z==='Startzeitvorwahl'&&!isNaN(vor)?hmm(vor):'–','Std','Start in'));
+bau('optionen',OPTIONEN.filter(o=>wahl()!=='dbus'||o==='Vorwäsche'||o==='Leichtbügeln').map(o=>'<span class="option'+(w&&an(o)?' an':'')+'">'+o+'<span hidden> </span></span>').join(''));
+},
+maschine(a){
+const f=fehler(),wg=zahl('Waschgänge'),h=zahl('Betriebsstunden'),lf=text('Letzter Fehlercode'),ohne=wahl()==='dbus',nicht='liest Washery hier noch nicht';
+el('[data-codes]').hidden=ohne;
+setze(a,kopf('Maschine',!bus()?'Keine Daten von der Maschine':ohne?'Maschine erkannt':f?'Fehler '+f:'Kein Fehler gemeldet',!bus()?'warn':f?'bad':'')+'<div class="kacheln">'+
+kachel('counter','Zähler','',de(wg),'','Waschgänge',ohne?nicht:'insgesamt')+
+kachel('clock-outline','Zähler','',de(h,h<100?1:0),'Std','Betriebsstunden',ohne?nicht:wg>0&&h>0?'im Schnitt '+hmm(h*60/wg)+' Std je Wäsche':'')+
+kachel(f?'alert-circle-outline':'shield-check-outline',!bus()||ohne?'–':f?'Fehler':'OK',!bus()||ohne?'':f?'bad':'ok',!bus()||ohne?'–':f||'Keiner','','Fehler',ohne?nicht:f?'liegt gerade an':'')+
+kachel('history','Früher','',lf||'–','','Letzter Fehler',ohne?nicht:lf?erklaerung(lf)[2]:'noch keiner gelesen')+'</div>');
+bau('codes',FEHLER.map(x=>'<div class="'+(f&&f.startsWith(x[0])?'jetzt':'')+'"><b data-fest>'+x[1]+'</b><span>'+x[2]+' '+x[3]+'</span></div>').join(''));
+nummernliste();
+},
+bus(a){
+const n=zahl('Bus gültige Nachrichten je Minute'),y=zahl('Bus Bytes je Minute'),w=zahl('WLAN-Signal'),v=bus();
+const stumm=!v&&!(y>0),fremd=!v&&y>0;
+setze(a,kopf('Bus',!E['binary_sensor/Bus verbunden']?'Warte auf Daten':falsch()?falsch():v?'Die Maschine wird mitgelesen':fremd?'Es kommt etwas an, aber nichts Lesbares':'Der Bus ist still',v||!E['binary_sensor/Bus verbunden']?'':fremd?'bad':'warn')+'<div class="kacheln">'+
+kachel('connection',v?'Verbunden':'Getrennt',v?'ok':'warn',v?'Ja':'Nein','','Verbindung',E['button/Jetzt starten']?'liest mit, Fernstart eingebaut':'nur mitlesen, nie senden')+
+kachel('check-network-outline','Je Minute','',de(n),'','Nachrichten','mit gültiger Prüfsumme')+
+kachel('swap-horizontal','Je Minute','',de(y),'','Bytes','alles, was ankommt')+
+kachel('wifi',...netz(w),de(w),'dBm','WLAN','am Einbauort')+'</div>');
+bau('diagnose',!E['binary_sensor/Bus verbunden']?'':busmeldung()||(v?wahl()==='dbus'?warnung('Bosch/Siemens ist noch ungetestet','Bitte die Werte mit der Anzeige der Maschine vergleichen.'):'':fremd?warnung('Bytes ohne gültige Nachrichten','Die Maschine spricht ein anderes Protokoll oder die Leitung ist gestört. Verkabelung nur bei gezogenem Netzstecker prüfen.',1):warnung('Es kommt nichts an','Ist die Maschine eingeschaltet? Sonst sitzt die DATA-Leitung am falschen Kontakt oder ist lose. Nur bei gezogenem Netzstecker prüfen.')));
+el('[data-tu=anhalten]').textContent=angehalten?'Weiter':'Anhalten';
+el('[data-tu=sichern]').disabled=el('[data-tu=leeren]').disabled=!rahmen.length;
+if(!angehalten)monitor();
+kurve();
+},
+system(a){
+const s=zahl('WLAN-Signal'),m=zahl('Freier Arbeitsspeicher'),l=zahl('Laufzeit'),da=quelleDa();
+const g=text('Gerätestatus');
+setze(a,kopf('System',!online?'Keine Verbindung':!g?'Warte auf Daten':g==='OK'?'Alles in Ordnung':'Hinweis vorhanden',!online?'bad':g&&g!=='OK'?'warn':'')+'<div class="kacheln">'+
+kachel('wifi',...netz(s),de(s),'dBm','WLAN',text('WLAN'))+
+kachel('clock-outline',online?'Läuft':'–','',...(isNaN(l)?['–','']:dauer(l)),'Laufzeit','seit dem letzten Start')+
+kachel('chip','Speicher','',de(m),'kB','Frei','Arbeitsspeicher')+
+kachel('connection','Bus',da&&bus()?'ok':'',!da?'–':bus()?'Ja':'Nein','','Maschine verbunden','')+'</div>');
+el('[data-hersteller]').hidden=!E['select/Busprotokoll'];
+alle('[data-protokoll]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.protokoll===wahl());b.disabled=!online});
+el('[data-passwort]').hidden=!E['text/Web-Passwort'];el('[data-update]').hidden=!otaDa;
+const bt=E['switch/Bluetooth-Proxy'],bs=el('[data-schalter]');el('[data-funk]').hidden=!bt;if(bt&&!bs.laeuft)bs.checked=bt.value===true||bt.state==='ON';bs.disabled=!online;
+bau('geraet',[['Status',g.split('; ').join(' · '),1],['Maschine',text('Buserkennung'),1],['Name',titel],['Platine',platine],['WLAN',text('WLAN')],['IP-Adresse',text('IP-Adresse')],['Firmware',text('ESPHome Version')]].filter(x=>x[1]).map(x=>'<div><span>'+x[0]+'</span><b'+(x[2]?'':' data-fest')+'>'+esc(x[1])+'</b></div>').join(''));
+if(el('[data-alle]').open)setze(el('[data-alle] .liste'),Object.values(E).filter(e=>/sensor/.test(e.domain)).sort((x,y)=>U(x.name).localeCompare(U(y.name),sprache)).map(e=>'<div><span>'+esc(e.name)+'</span><b>'+esc(e.state==='NA'||e.state==null||e.state===''?'–':e.state==='ON'?'an':e.state==='OFF'?'aus':e.domain==='sensor'?(sprache==='de'?e.state.replace('.',','):e.state):e.state)+'</b></div>').join(''));
+const p=el('[data-log] pre');if(el('[data-log]').open&&p.zahl!==protokoll.n){p.zahl=protokoll.n;const u=p.scrollTop+p.clientHeight>p.scrollHeight-30;p.textContent=protokoll.join('\n');if(u)p.scrollTop=p.scrollHeight}
+}
+};
+
+function nummernliste(){
+const k=Object.keys(nummern).map(Number).sort((a,b)=>a-b),q=el('.nummern'),jetzt=gewaehlt()?zahl('Programmnummer'):NaN,schl=k.join()+sprache;
+if(q.alt!==schl){
+q.alt=schl;
+q.innerHTML=k.length?k.map(n=>'<label data-n="'+n+'"><span data-fest>'+n+'</span><input class="feld" maxlength="40" placeholder="'+U('Name am Programmrad')+'"></label>').join(''):'<div class="info c-leer">Noch keine Nummer gelesen.</div>';
+alle('label',q).forEach(l=>{const i=el('input',l),n=l.dataset.n;i.value=nummern[n];i.oninput=()=>{nummern[n]=i.value.replace(/[;="\\]/g,'');merken('washery-programme',nummern);zeichnen()}});
+}
+alle('label',q).forEach(l=>{l.classList.toggle('jetzt',+l.dataset.n===jetzt);const i=el('input',l);if(document.activeElement!==i)i.value=nummern[l.dataset.n]});
+const zeile=namenzeile();
+alle('[data-zeile]').forEach(x=>x.hidden=!zeile&&!geraetNamen);
+el('[data-tu=namen]').disabled=!online||geraetNamen===null||zeile===geraetNamen;
+}
+const namenzeile=()=>Object.keys(nummern).map(Number).sort((a,b)=>a-b).filter(eigen).map(n=>n+'='+eigen(n)).join(';');
+function namenLesen(t){
+if(t===geraetNamen)return;
+const sauber=geraetNamen===null||namenzeile()===geraetNamen;geraetNamen=t;
+if(!sauber||(!t&&namenzeile()))return;
+for(const n in nummern)nummern[n]='';
+t.split(';').forEach(x=>{const i=x.indexOf('=');if(i>0)nummern[x.slice(0,i)]=x.slice(i+1)});
+merken('washery-programme',nummern);
+}
+function monitor(){
+const m=el('.monitor');
+setze(m,rahmen.length?rahmen.slice().reverse().map(r=>'<div><span>'+r.zeit+'</span><b>'+(r.von?r.von+' → '+r.an:'an '+r.an)+'</b><span>'+r.art+'</span><code>'+r.hex+'</code></div>').join(''):'<div style="display:block">Noch keine Nachricht seit dem Öffnen der Seite.</div>');
+}
+function lesen(z){
+const m=/\[(macs|dbus):[0-9]+\][^:]*: ((?:[0-9A-F]{2} ?){5,})/.exec(z);if(!m)return;
+const h=m[2].trim(),t=h.split(' '),b=t.map(x=>parseInt(x,16)),zeit=new Date().toLocaleTimeString('de-DE'),n=a=>TEILNEHMER[a]||'0x'+hex(a);
+if(m[1]==='dbus'){const c=t[1]+t[2]+'-'+t[3];rahmen.push({zeit,an:KNOTEN[b[1]>>4]||'0x'+t[1][0],art:DARTEN[c]||(b[1]===15?'Netzwerk':t[1]+'.'+t[2]+'-'+t[3]),hex:h})}
+else rahmen.push({zeit,an:n(b[1]),von:n(b[2]),art:ARTEN[b[4]]||'0x'+hex(b[4]),hex:h});
+if(rahmen.length>300)rahmen.shift();
+if(seite==='bus')zeichnen();
+}
+
+function kurve(zeiger){
+bau('chips',Object.entries(REIHENFOLGE).map(([k,v])=>'<button data-graph="'+k+'" aria-pressed="'+(graph===k)+'">'+v[0]+'</button>').join(''));
+const g=el('.graph'),p=verlauf[graph]||[],[,u,st]=REIHENFOLGE[graph];
+if(p.length<2){setze(g,'<div class="leer">Der Verlauf beginnt mit dem Öffnen der Seite.<br>Ältere Werte findest du in Home Assistant.</div>');return}
+const W=Math.max(280,g.clientWidth),H=230,L=46,B=24,w=p.map(x=>x[1]),dbm=graph==='WLAN-Signal';
+let lo=Math.min(...w),hi=Math.max(...w),min=dbm?12:6;
+if(hi-lo<min){const m=(hi+lo)/2;lo=m-min/2;hi=m+min/2}
+const ro=(hi-lo)*.12;lo-=ro;hi+=ro;if(!dbm)lo=Math.max(0,lo);
+const t0=p[0][0],t1=p[p.length-1][0],X=t=>L+(t-t0)/(t1-t0||1)*(W-L-6),Y=v=>8+(hi-v)/(hi-lo)*(H-B-8);
+let d='',vor=0;for(const [t,v] of p){d+=(t-vor>180000?'M':'L')+X(t).toFixed(1)+' '+Y(v).toFixed(1);vor=t}
+let h='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Verlauf '+REIHENFOLGE[graph][0]+'">';
+for(let i=0;i<4;i++){const v=lo+(hi-lo)*i/3,y=Y(v);h+='<path stroke="#fff" stroke-opacity=".12" d="M'+L+' '+y+'H'+W+'"/><text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+de(v)+'</text>'}
+h+='<text x="'+L+'" y="'+H+'">'+uhr(t0)+'</text><text x="'+W+'" y="'+H+'" text-anchor="end">'+uhr(t1)+'</text><path d="'+d+'" fill="none" stroke="#36e2c4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+let tip='';
+if(zeiger!=null){const n=p.reduce((a,b)=>Math.abs(X(b[0])-zeiger)<Math.abs(X(a[0])-zeiger)?b:a),x=X(n[0]);h+='<path stroke="#fff" stroke-opacity=".4" d="M'+x+' 8V'+(H-B)+'"/><circle cx="'+x+'" cy="'+Y(n[1])+'" r="5" fill="#36e2c4" stroke="#17211f" stroke-width="2"/>';tip='<div class="tipp" style="left:'+Math.max(80,Math.min(W-80,x))+'px"><b>'+de(n[1],st)+' '+U(u)+'</b> · '+uhr(n[0])+'</div>'}
+setze(g,h+'</svg>'+tip);
+}
+el('.graph').onpointermove=ev=>kurve(ev.clientX-el('.graph').getBoundingClientRect().left);
+el('.graph').onpointerleave=()=>kurve();
+
+function zeichnen(){if(!geplant){geplant=true;requestAnimationFrame(()=>{geplant=false;malen()})}}
+function malen(){
+online=!!quelle&&quelle.readyState===1&&Date.now()-letztes<35000;
+el('.netz').classList.toggle('weg',!online);el('.netz span').textContent=online?titel:U('Keine Verbindung');
+document.title=titel;
+alle('.seite').forEach(s=>s.hidden=s.dataset.seite!==seite);
+alle('.nav a').forEach(a=>{if(a.hash.slice(1)===seite)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+alle('[data-taste]').forEach(b=>{b.hidden=!E[b.dataset.taste];b.disabled=!online});
+MALEN[seite](el('[data-seite='+seite+'] aside'));
+}
+async function senden(k,tat,daten){
+const [d,n]=k.split('/');
+const r=await fetch('/'+d+'/'+encodeURIComponent(n)+'/'+tat,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(daten||{}).toString()});
+if(!r.ok)throw new Error(r.status);
+}
+function fragen(t,p,ja){
+const d=el('dialog');el('h3',d).textContent=t;el('p',d).textContent=p;el('.voll',d).textContent=ja;d.returnValue='';d.showModal();
+return new Promise(r=>d.onclose=()=>r(d.returnValue==='ja'));
+}
+document.addEventListener('click',async ev=>{
+const b=ev.target.closest('button');if(!b)return;
+const d=b.dataset;
+if(d.graph){graph=d.graph;kurve()}
+else if(d.tu==='anhalten'){angehalten=!angehalten;zeichnen()}
+else if(d.tu==='leeren'){rahmen.length=0;monitor();zeichnen()}
+else if(d.tu==='sichern'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rahmen.map(r=>r.zeit+'  '+r.hex).join('\n')+'\n'],{type:'text/plain'}));a.download='washery-bus.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+else if(d.tu==='namen'){
+const z=namenzeile(),h=el('[data-namen]');
+if(new TextEncoder().encode(z).length>250){h.textContent='Die Namen sind zusammen zu lang. Bitte kürzen.';h.className='hinweis c-bad';return}
+try{await senden('text/Programmnamen','set',{value:z});geraetNamen=z;h.textContent='Gespeichert. Die Namen gelten jetzt auch in Home Assistant.';h.className='hinweis c-ok'}
+catch(e){h.textContent='Nicht gespeichert, das Gerät hat nicht geantwortet.';h.className='hinweis c-bad'}
+zeichnen();
+}
+else if(d.protokoll){
+const p=PROTOKOLLE[d.protokoll];
+if(d.protokoll!==wahl()&&await fragen(p[3],p[4],'Umstellen'))try{await senden('select/Busprotokoll','set',{option:p[0]})}catch(e){await fragen('Das hat nicht geklappt','Das Gerät hat nicht geantwortet. Prüfe die Verbindung und versuche es noch einmal.','OK')}
+}
+else if(d.taste){
+ev.preventDefault();
+if(await fragen(...TASTEN[d.taste]))try{await senden(d.taste,'press')}catch(e){await fragen('Das hat nicht geklappt','Das Gerät hat nicht geantwortet. Prüfe die Verbindung und versuche es noch einmal.','OK')}
+}
+});
+el('[data-schalter]').onchange=async ev=>{
+const i=ev.target;i.laeuft=true;
+try{await senden(i.dataset.schalter,i.checked?'turn_on':'turn_off')}catch(e){i.checked=!i.checked;await fragen('Das hat nicht geklappt','Das Gerät hat nicht geantwortet. Prüfe die Verbindung und versuche es noch einmal.','OK')}
+setTimeout(()=>{i.laeuft=false;zeichnen()},2000);
+};
+el('[data-passwort] form').onsubmit=async ev=>{
+ev.preventDefault();
+const f=ev.target,m=el('[data-pw]'),a=f.elements.p1.value,n=new TextEncoder().encode(a).length,sag=(t,k)=>{m.textContent=t;m.className='hinweis c-'+k};
+if(a!==f.elements.p2.value)return sag('Die beiden Passwörter sind verschieden.','bad');
+if(n<8||n>63)return sag('Bitte 8 bis 63 Zeichen eingeben.','bad');
+try{await senden('text/Web-Passwort','set',{value:a});f.reset();sag('Gespeichert. Melde dich beim nächsten Aufruf mit dem neuen Passwort an.','ok')}
+catch(e){sag('Nicht gespeichert, das Gerät hat nicht geantwortet.','bad')}
+};
+el('[data-update] form').onsubmit=async ev=>{
+ev.preventDefault();
+const f=ev.target,m=el('[data-up]'),d=f.elements.datei.files[0],k=el('button',f),sag=(t,c)=>{m.textContent=t;m.className='hinweis'+(c?' c-'+c:'')};
+if(!d||!d.name.endsWith('.ota.bin'))return sag('Bitte die Datei nehmen, die auf .ota.bin endet.','bad');
+if(!await fragen('Neue Firmware installieren?','Washery startet danach neu. Am besten nicht während eines Waschgangs. Einstellungen und WLAN bleiben erhalten.','Installieren'))return;
+k.disabled=true;sag('Wird übertragen. Bitte warten und die Seite offen lassen.');
+try{
+const b=new FormData();b.append('update',d);
+const r=await fetch('/update',{method:'POST',body:b});
+if(r.status===403)sag('Lege zuerst ein eigenes Web-Passwort fest.','bad');
+else if(r.ok&&(await r.text()).includes('Successful')){sag('Installiert. Washery startet neu.','ok');f.reset()}
+else throw 0;
+}catch(e){sag('Nicht installiert. Bitte noch einmal versuchen.','bad')}
+k.disabled=false;
+};
+alle('details').forEach(d=>d.ontoggle=zeichnen);
+window.addEventListener('resize',zeichnen);
+const wechseln=()=>{const s=location.hash.slice(1);seite=SEITEN[s]?s:'waesche';window.scrollTo(0,0);zeichnen()};
+window.addEventListener('hashchange',wechseln);
+
+function verbinden(){
+if(quelle)quelle.close();
+letztes=Date.now();
+quelle=new EventSource('/events');
+quelle.addEventListener('ping',ev=>{letztes=Date.now();try{const d=JSON.parse(ev.data);if(d.title)titel=d.title;if(d.comment)platine=d.comment;if('ota' in d)otaDa=d.ota===true}catch(e){}zeichnen()});
+quelle.addEventListener('state',ev=>{
+letztes=Date.now();
+const d=JSON.parse(ev.data);
+if(!d.id)return;
+const e=E[d.id]=Object.assign(E[d.id]||{},d);
+if(!e.domain)e.domain=d.id.split('/')[0];
+if(!e.name)e.name=d.id.split('/')[1];
+if(e.domain==='sensor'){
+const v=zahl(e.name);
+if(e.name==='Restzeit')fertigUm=Date.now()+v*60000;
+if(e.name==='Start in')startUm=Date.now()+v*60000;
+if(REIHENFOLGE[e.name]&&!isNaN(v)){const p=verlauf[e.name]=verlauf[e.name]||[];p.push([Date.now(),v]);if(p.length>2880)p.shift()}
+}
+if(e.domain==='text'&&e.name==='Programmnamen'&&typeof e.value==='string')namenLesen(e.value);
+if(gewaehlt()){const n=zahl('Programmnummer');if(n>0&&!(n in nummern)){nummern[n]='';merken('washery-programme',nummern)}}
+zeichnen();
+});
+quelle.addEventListener('log',ev=>{letztes=Date.now();const z=ev.data.replace(/\u001b\[[0-9;]*m/g,'');protokoll.push(z);protokoll.n=(protokoll.n||0)+1;if(protokoll.length>200)protokoll.shift();lesen(z);if(seite==='system')zeichnen()});
+quelle.onerror=zeichnen;
+}
+let versteckt=0;
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden){versteckt=Date.now();return}
+versteckt=0;if(quelle.readyState===2)verbinden();zeichnen();
+});
+setInterval(()=>{
+if(document.hidden){if(versteckt&&Date.now()-versteckt>10000)quelle.close();return}
+if(quelle.readyState===2||Date.now()-letztes>45000)verbinden();zeichnen();
+},5000);
+{const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(el('.zeichen').outerHTML.replace('<svg','<svg xmlns="http:/'+'/www.w3.org/2000/svg"').replace('<rect','<rect rx="120"'));document.head.append(l)}
+wechseln();verbinden();
+</script>
+</body>
+</html>

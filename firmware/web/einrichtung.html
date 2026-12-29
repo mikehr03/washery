@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1113">
+<title>Washery einrichten</title>
+<style>
+:root{--a:#36e2c4;--sub:rgba(255,255,255,.7);--line:rgba(255,255,255,.14);--card:rgba(255,255,255,.065);--ok:#8fe3a6;--warn:#ffc27a;--bad:#ff8a80;--verlauf:linear-gradient(100deg,#22c5cf,#4ff0b8)}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#0d1113}
+body{margin:0;min-height:100vh;color:#fff;font:16px/1.45 "Hanken Grotesk",Inter,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.hinten{position:fixed;inset:0;z-index:-1;background:radial-gradient(640px 520px at 6% 4%,rgba(45,216,193,.30),transparent),radial-gradient(1000px 560px at 100% -8%,rgba(29,127,122,.55),transparent),#0d1113}
+.rahmen{max-width:520px;margin:auto;padding:22px 20px 40px}
+.kopf{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.kopf .zeichen{width:42px;height:42px;border-radius:11px;box-shadow:0 0 26px rgba(45,216,193,.45)}
+.kopf .wort{height:27px;overflow:visible}
+.weg{display:flex;gap:6px;margin-bottom:22px}
+.weg i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.16)}
+.weg i.da{background:var(--verlauf)}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:0 0 10px;outline:0}
+p{margin:0 0 16px;color:var(--sub)}
+b{color:#fff;font-weight:650}
+.karte{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 16px}
+.karte p:last-child{margin:0}
+.warn{border-color:var(--warn)}
+.zeile{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line);color:var(--sub)}
+.zeile:first-child{border:0;padding-top:0}.zeile:last-child{padding-bottom:0}
+.zeile b{text-align:right;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}
+button,a.knopf{border:0;border-radius:14px;background:rgba(255,255,255,.12);font-weight:650;cursor:pointer;min-height:50px;padding:0 20px}
+a.knopf{display:grid;place-items:center;text-decoration:none;color:#0b1f1d;background:var(--verlauf);margin-bottom:16px}
+button.voll{background:var(--verlauf);color:#0b1f1d;flex:1}
+button.link{background:none;color:var(--a);min-height:44px;padding:0;font-weight:600}
+button:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+h1:focus-visible{outline:0}
+.knoepfe{display:flex;gap:10px;margin:22px 0 8px}
+.wahl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);margin-bottom:8px;padding:10px 16px;min-height:54px;overflow-wrap:anywhere}
+.wahl[aria-pressed=true]{border-color:var(--a);background:rgba(54,226,196,.14)}
+.wahl>span:first-child{flex:1}
+.wahl small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.balken{display:flex;align-items:flex-end;gap:2px;flex:none}
+.balken i{width:4px;border-radius:1px;background:rgba(255,255,255,.22)}
+.balken i.an{background:var(--a)}
+label{display:block;font-weight:600;margin:0 0 14px}
+input:not([type=checkbox]){display:block;width:100%;height:50px;margin-top:6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.09);padding:0 14px}
+label.haken{display:flex;gap:10px;align-items:center;font-weight:400;color:var(--sub)}
+.haken input{flex:none;width:20px;height:20px;accent-color:var(--a);margin:0}
+.sprache{margin-left:auto;min-height:36px;padding:0 12px;font-size:14px;border-radius:99px;flex:none}
+@media(max-width:360px){.kopf .wort{height:22px}}
+.fehler{color:var(--bad);font-weight:600;margin:0 0 12px}
+.adresse{font-size:21px;font-weight:650;color:var(--a);overflow-wrap:anywhere;margin:0 0 6px}
+ol{margin:0;padding-left:22px;color:var(--sub)}li{margin-bottom:9px}li:last-child{margin:0}
+.dreht{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.16);border-top-color:var(--a);animation:d 1s linear infinite;margin-bottom:18px}
+@keyframes d{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.dreht{animation-duration:4s}}
+</style>
+</head>
+<body>
+<div class="hinten"></div>
+<div class="rahmen">
+<header class="kopf">
+[[logo]]
+<button type="button" class="sprache"></button>
+</header>
+<div class="weg" aria-hidden="true"></div>
+<main aria-live="polite"></main>
+</div>
+<script>
+"use strict";
+const EN={
+'Washery einrichten':'Set up Washery','Zurück':'Back','Weiter':'Next','Speichern':'Save','Willkommen':'Welcome','In wenigen Schritten ist dein Washery eingerichtet. Du brauchst dafür kein Internet und keine App.':'Your Washery is set up in a few steps. You need no internet and no app.','Gerät':'Device','Maschine':'Machine','noch nicht verbunden':'not connected yet','wird mitgelesen':'connected','Erst alles am Tisch testen. Danach USB abziehen und nur bei gezogenem Netzstecker an die Maschine anschließen. In der Maschine nie wieder USB verwenden.':'Test everything at your desk first. Then unplug USB and only connect it to the machine with the mains plug pulled. Never use USB again inside the machine.','Los geht es':'Get started',
+'Kein WLAN':'No Wi-Fi','Washery erreicht das WLAN gerade nicht, liest aber weiter mit und versucht es immer wieder. Ist nur der Router aus, musst du nichts tun.':'Washery cannot reach the Wi-Fi right now. It keeps listening and keeps trying. If only the router is off, you do not need to do anything.','WLAN neu einrichten':'Set up Wi-Fi again','Werte ansehen':'View values','Dafür brauchst du dein Web-Passwort. Der Benutzer heißt admin.':'You need your web password for this. The user is admin.',
+'Deine Waschmaschine':'Your washing machine','Washery hört nur zu und sendet nie etwas. Damit es die Nachrichten richtig liest, muss es den Hersteller kennen.':'Washery only listens and never sends anything. To read the messages correctly, it needs to know the manufacturer.','AEG, Electrolux, Zanussi':'AEG, Electrolux, Zanussi','MACS-Bus':'MACS bus','Bosch, Siemens, Neff, Constructa':'Bosch, Siemens, Neff, Constructa','D-Bus, noch an keiner Maschine getestet':'D-Bus, not tested on a machine yet','Weiß ich noch nicht':'I do not know yet','Washery hört zu und meldet, was es erkennt. Werte zeigt es erst nach der Auswahl.':'Washery listens and reports what it detects. It shows values only after you choose.','Nur für Waschmaschinen. Trockner und Geschirrspüler nutzen dieselben Nachrichten mit anderer Bedeutung.':'For washing machines only. Dryers and dishwashers use the same messages with a different meaning.','Bitte eine Auswahl treffen.':'Please choose one.','Auf der Leitung erkannt:':'Detected on the line:',
+'Anschluss prüfen':'Check the wiring','Vergleiche die Kontakte mit deinem Aufbau. Die Reihenfolge am Stecker ist je Modell verschieden, deshalb immer messen.':'Compare the contacts with your build. Their order on the connector differs between models, so always measure.','Firmware für':'Firmware for','über 4,7 kΩ und Spannungsteiler an':'through 4.7 kΩ and a voltage divider to','an 5V':'to 5V','an GND':'to GND','12 V oder mehr':'12 V or more','bleibt frei':'stays unconnected','über Pegelwandler an':'through a level shifter to','VBUS, 9 bis 13,5 V':'VBUS, 9 to 13.5 V','nur über Spannungswandler':'only through a voltage converter','VBUS nie direkt an den ESP anschließen, das zerstört ihn. Nimm eine fertige Adapterplatine, die einfache Schaltung für AEG passt hier nicht.':'Never connect VBUS directly to the ESP, it would destroy it. Use a ready-made adapter board, the simple circuit for AEG does not fit here.','Ich messe die Kontakte vor dem Anschließen und halte mich an diese Belegung.':'I will measure the contacts before connecting and follow this wiring.','Ich nutze eine passende Adapterplatine und messe die Kontakte vor dem Anschließen.':'I use a suitable adapter board and will measure the contacts before connecting.','Bitte zuerst bestätigen.':'Please confirm first.','noch offen':'still open',
+'WLAN':'Wi-Fi','Mit welchem WLAN soll sich Washery verbinden?':'Which Wi-Fi should Washery connect to?','2,4 und 5 GHz gehen beide.':'Both 2.4 and 5 GHz work.','Es muss ein Netz mit 2,4 GHz sein.':'It has to be a 2.4 GHz network.','Anderes Netz eingeben':'Enter another network','Ohne WLAN nutzen':'Use without Wi-Fi','offenes Netz':'open network','Suche nach WLAN-Netzen':'Searching for Wi-Fi networks','Name des WLANs':'Wi-Fi name','WLAN-Passwort':'Wi-Fi password','Passwort anzeigen':'Show password','Bitte ein WLAN auswählen.':'Please choose a Wi-Fi network.','Der Name ist zu lang.':'The name is too long.','Das WLAN-Passwort hat 8 bis 63 Zeichen.':'The Wi-Fi password has 8 to 63 characters.',
+'Web-Passwort':'Web password','Es schützt die Weboberfläche. Das Passwort ab Werk ist öffentlich bekannt, deshalb wähle hier ein eigenes.':'It protects the web interface. The factory password is publicly known, so choose your own here.','Neues Passwort':'New password','Wiederholen':'Repeat','8 bis 63 Zeichen. Der Benutzer heißt immer':'8 to 63 characters. The user is always','Später festlegen':'Set later','Bitte 8 bis 63 Zeichen eingeben.':'Please enter 8 to 63 characters.','Die Passwörter sind nicht gleich.':'The passwords do not match.',
+'Washery funktioniert komplett ohne. Du kannst es auch später noch verbinden.':'Washery works entirely without it. You can also connect it later.','Ohne Home Assistant':'Without Home Assistant','Bedienung nur über die Weboberfläche':'Use the web interface only','Mit Home Assistant':'With Home Assistant','Zusätzlich Verlauf, Automationen und Fertig-Meldung aufs Handy':'Adds history, automations and a phone alert when the laundry is done',
+'Alles richtig?':'All correct?','Erst mit "Speichern" wird etwas übernommen.':'Nothing is applied until you press "Save".','ohne':'none','eigenes':'your own','noch ab Werk':'still factory','ja':'yes','nein':'no','Danach findest du Washery hier. Am besten jetzt notieren oder ein Bildschirmfoto machen:':'You will then find Washery here. Best write it down or take a screenshot now:','Der Hotspot schließt sich, sobald die Verbindung steht. Diese Seite kann dabei verschwinden.':'The hotspot closes once the connection is up. This page may disappear.','Speichern hat nicht geklappt. Bist du noch mit dem Hotspot verbunden?':'Saving did not work. Are you still connected to the hotspot?',
+'Verbinde mit':'Connecting to','Das dauert bis zu einer Minute.':'This takes up to a minute.','Verschwindet der Hotspot':'If the hotspot','aus der WLAN-Liste, hat es geklappt. Verbinde dein Gerät dann wieder mit deinem WLAN und öffne:':'disappears from the Wi-Fi list, it worked. Then reconnect your device to your Wi-Fi and open:',
+'Noch keine Verbindung':'No connection yet','Washery konnte sich nicht verbinden mit':'Washery could not connect to','. Meist stimmt das WLAN-Passwort nicht, oder der Empfang ist zu schwach.':'. Usually the Wi-Fi password is wrong, or the signal is too weak.','WLAN prüfen':'Check Wi-Fi',
+'Fertig':'Done','Washery läuft jetzt ohne WLAN. Solange du mit dem Hotspot verbunden bist, erreichst du es unter:':'Washery now runs without Wi-Fi. While you are connected to the hotspot, you can reach it at:','Werte öffnen':'Open values','Verbinde dein Gerät jetzt wieder mit':'Now reconnect your device to','und öffne die Weboberfläche:':'and open the web interface:','Washery ist erreichbar.':'Washery is reachable.','Washery öffnen':'Open Washery',
+'Anmelden mit Benutzer':'Sign in with user','und deinem neuen Passwort.':'and your new password.','und dem Passwort ab Werk aus der Anleitung.':'and the factory password from the instructions.','und deinem Web-Passwort.':'and your web password.','Fehlt die Anmeldung in diesem Fenster, öffne die Adresse im normalen Browser.':'If this window shows no sign-in, open the address in your normal browser.','WLAN später einrichten: wieder mit dem Hotspot verbinden.':'To set up Wi-Fi later, connect to the hotspot again.','Klappt die Adresse nicht, suche im Router nach':'If the address does not work, look in your router for','und öffne die IP-Adresse, die dort steht.':'and open the IP address shown there.','Taucht der Hotspot nach zwei Minuten wieder auf, stimmt das WLAN-Passwort nicht. Verbinde dich dann noch einmal mit ihm.':'If the hotspot shows up again after two minutes, the Wi-Fi password is wrong. Then connect to it once more.','In Home Assistant unter Einstellungen, Geräte und Dienste das gefundene Gerät hinzufügen. Fragt es nach einem Schlüssel, steht er in deiner Konfiguration.':'In Home Assistant, go to Settings, Devices and services and add the discovered device. If it asks for a key, you find it in your configuration.'
+};
+const MUSTER=[];
+[[sprache]]
+document.title=U(document.title);
+const q=s=>document.querySelector(s),H='http:/'+'/',haupt=q('main');
+const T=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const bytes=s=>new TextEncoder().encode(s).length;
+let G=null,netze=[],schritt='start',weg=0;
+const HERSTELLER={macs:['AEG, Electrolux, Zanussi','MACS-Bus'],dbus:['Bosch, Siemens, Neff, Constructa','D-Bus, noch an keiner Maschine getestet'],keins:['Weiß ich noch nicht','Washery hört zu und meldet, was es erkennt. Werte zeigt es erst nach der Auswahl.']};
+const w={bus:'',gemessen:false,ohne:false,ssid:'',psk:'',offen:false,andere:false,pw:'',spaeter:false,ha:false};
+const adresse=()=>H+G.host+'.local';
+const folge=()=>G.neu?['start'].concat(G.waehlbar?['maschine']:[],G.waehlbar&&w.bus!=='keins'?['anschluss']:[],['wlan'],G.werk?['passwort']:[],['ha','pruefen']):['start','wlan','pruefen'];
+const knoepfe=(weiter,aus)=>'<div class="knoepfe"><button type="button" data-tu="zurueck">Zurück</button><button class="voll"'+(aus?' disabled':'')+'>'+weiter+'</button></div>';
+const balken=r=>'<span class="balken" aria-hidden="true" style="flex:none">'+[-85,-75,-65,-55].map((g,n)=>'<i class="'+(r>=g?'an':'')+'" style="height:'+(6+n*4)+'px"></i>').join('')+'</span>';
+const S={
+start:()=>G.neu?
+'<h1 tabindex="-1">Willkommen</h1><p>In wenigen Schritten ist dein Washery eingerichtet. Du brauchst dafür kein Internet und keine App.</p>'+
+'<div class="karte"><div class="zeile">Gerät<b data-fest>'+T(G.name)+'</b></div><div class="zeile">Maschine<b class="s"></b></div></div>'+
+'<div class="knoepfe"><button class="voll">Los geht es</button></div>'
+:'<h1 tabindex="-1">Kein WLAN</h1><p>Washery erreicht das WLAN gerade nicht, liest aber weiter mit und versucht es immer wieder. Ist nur der Router aus, musst du nichts tun.</p>'+
+'<div class="knoepfe"><button class="voll">WLAN neu einrichten</button></div><a class="knopf" style="background:rgba(255,255,255,.12);color:#fff" href="/?ansicht=1&sprache='+sprache+'">Werte ansehen</a><p>Dafür brauchst du dein Web-Passwort. Der Benutzer heißt admin.</p>',
+maschine:()=>'<h1 tabindex="-1">Deine Waschmaschine</h1><p>Washery hört nur zu und sendet nie etwas. Damit es die Nachrichten richtig liest, muss es den Hersteller kennen.</p>'+
+(G.erkannt?'<div class="karte"><p><span>Auf der Leitung erkannt:</span> <b>'+HERSTELLER[G.erkannt][0]+'</b></p></div>':'')+
+Object.entries(HERSTELLER).map(([k,v])=>'<button type="button" class="wahl" data-bus="'+k+'" aria-pressed="'+(w.bus===k)+'"><span>'+v[0]+'<small>'+v[1]+'</small></span></button>').join('')+
+'<p>Nur für Waschmaschinen. Trockner und Geschirrspüler nutzen dieselben Nachrichten mit anderer Bedeutung.</p><p class="fehler" role="alert" hidden></p>'+knoepfe('Weiter'),
+anschluss:()=>{const d=w.bus==='dbus',z=(a,b,c)=>'<div class="zeile"><span>'+a+'</span><b>'+b+(c?' <span data-fest>'+T(c)+'</span>':'')+'</b></div>';
+return '<h1 tabindex="-1">Anschluss prüfen</h1><p>Vergleiche die Kontakte mit deinem Aufbau. Die Reihenfolge am Stecker ist je Modell verschieden, deshalb immer messen.</p><div class="karte">'+
+(d?z('DATA, 5 V','<span>über Pegelwandler an</span>',G.pin)+z('VBUS, 9 bis 13,5 V','nur über Spannungswandler')+z('GND','an GND')
+:z('DATA, 5 V','<span>über 4,7 kΩ und Spannungsteiler an</span>',G.pin)+z('+5 V','an 5V')+z('GND','an GND')+z('12 V oder mehr','bleibt frei'))+z('Firmware für','',G.platine)+'</div>'+
+(d?'<div class="karte warn"><p>VBUS nie direkt an den ESP anschließen, das zerstört ihn. Nimm eine fertige Adapterplatine, die einfache Schaltung für AEG passt hier nicht.</p></div>':'')+
+'<label class="haken"><input type="checkbox" name="gemessen"'+(w.gemessen?' checked':'')+'><span>'+(d?'Ich nutze eine passende Adapterplatine und messe die Kontakte vor dem Anschließen.':'Ich messe die Kontakte vor dem Anschließen und halte mich an diese Belegung.')+'</span></label><p class="fehler" role="alert" hidden></p>'+knoepfe('Weiter')},
+wlan:()=>'<h1 tabindex="-1">WLAN</h1><p><span>Mit welchem WLAN soll sich Washery verbinden?</span> <span>'+(G.ghz5?'2,4 und 5 GHz gehen beide.':'Es muss ein Netz mit 2,4 GHz sein.')+'</span></p><div class="netze"></div>'+
+'<button type="button" class="link" data-tu="andere">Anderes Netz eingeben</button>'+
+'<div class="felder"></div><p class="fehler" role="alert" hidden></p>'+knoepfe('Weiter')+
+(G.neu?'<button type="button" class="link" data-tu="ohne">Ohne WLAN nutzen</button>':''),
+passwort:()=>'<h1 tabindex="-1">Web-Passwort</h1><p>Es schützt die Weboberfläche. Das Passwort ab Werk ist öffentlich bekannt, deshalb wähle hier ein eigenes.</p>'+
+'<label>Neues Passwort<input name="pw" type="password" autocomplete="new-password" value="'+T(w.pw)+'"></label><label>Wiederholen<input name="pw2" type="password" autocomplete="new-password" value="'+T(w.pw)+'"></label>'+
+'<label class="haken"><input type="checkbox" data-zeigen>Passwort anzeigen</label><p>8 bis 63 Zeichen. Der Benutzer heißt immer <b>admin</b>.</p><p class="fehler" role="alert" hidden></p>'+knoepfe('Weiter')+
+'<button type="button" class="link" data-tu="spaeter">Später festlegen</button>',
+ha:()=>'<h1 tabindex="-1">Home Assistant</h1><p>Washery funktioniert komplett ohne. Du kannst es auch später noch verbinden.</p>'+
+[[false,'Ohne Home Assistant','Bedienung nur über die Weboberfläche'],[true,'Mit Home Assistant','Zusätzlich Verlauf, Automationen und Fertig-Meldung aufs Handy']].map(x=>'<button type="button" class="wahl" data-ha="'+x[0]+'" aria-pressed="'+(w.ha===x[0])+'"><span>'+x[1]+'<small>'+x[2]+'</small></span></button>').join('')+knoepfe('Weiter'),
+pruefen:()=>'<h1 tabindex="-1">Alles richtig?</h1><p>Erst mit "Speichern" wird etwas übernommen.</p><div class="karte">'+(G.neu&&G.waehlbar?'<div class="zeile">Maschine<b>'+(w.bus==='keins'?'noch offen':HERSTELLER[w.bus][0])+'</b></div>':'')+'<div class="zeile">WLAN<b>'+(w.ohne?'ohne':'<span data-fest>'+T(w.ssid)+'</span>')+'</b></div>'+
+(G.werk&&G.neu?'<div class="zeile">Web-Passwort<b>'+(w.pw?'eigenes':'noch ab Werk')+'</b></div>':'')+(G.neu?'<div class="zeile">Home Assistant<b>'+(w.ha?'ja':'nein')+'</b></div>':'')+'</div>'+
+(w.ohne?'':'<div class="karte"><p>Danach findest du Washery hier. Am besten jetzt notieren oder ein Bildschirmfoto machen:</p><p class="adresse">'+T(adresse())+'</p><p>Der Hotspot schließt sich, sobald die Verbindung steht. Diese Seite kann dabei verschwinden.</p></div>')+
+'<p class="fehler" role="alert" hidden></p>'+knoepfe('Speichern'),
+verbinden:()=>'<div class="dreht"></div><h1 tabindex="-1">Verbinde mit <span data-fest>'+T(w.ssid)+'</span></h1><p>Das dauert bis zu einer Minute.</p><div class="karte"><p>Verschwindet der Hotspot <b data-fest>'+T(G.hotspot)+'</b> aus der WLAN-Liste, hat es geklappt. Verbinde dein Gerät dann wieder mit deinem WLAN und öffne:</p><p class="adresse">'+T(adresse())+'</p></div>',
+falsch:()=>'<h1 tabindex="-1">Noch keine Verbindung</h1><p>Washery konnte sich nicht verbinden mit <b data-fest>'+T(w.ssid)+'</b>. Meist stimmt das WLAN-Passwort nicht, oder der Empfang ist zu schwach.</p><div class="knoepfe"><button class="voll" data-tu="nochmal" type="button">WLAN prüfen</button></div>',
+fertig:()=>'<h1 tabindex="-1">Fertig</h1>'+(w.ohne?
+'<p>Washery läuft jetzt ohne WLAN. Solange du mit dem Hotspot verbunden bist, erreichst du es unter:</p><p class="adresse">'+H+'192.168.4.1</p><a class="knopf" href="/?ansicht=1&sprache='+sprache+'">Werte öffnen</a>'
+:'<p>Verbinde dein Gerät jetzt wieder mit <b data-fest>'+T(w.ssid)+'</b> und öffne die Weboberfläche:</p><p class="adresse">'+T(adresse())+'</p><p class="da" hidden>Washery ist erreichbar.</p><a class="knopf" href="'+T(adresse())+'/?sprache='+sprache+'">Washery öffnen</a>')+
+'<div class="karte"><ol><li>Anmelden mit Benutzer <b>admin</b> und '+(w.pw?'deinem neuen Passwort':G.werk?'dem Passwort ab Werk aus der Anleitung':'deinem Web-Passwort')+'.</li>'+
+(w.ohne?'<li>Fehlt die Anmeldung in diesem Fenster, öffne die Adresse im normalen Browser.</li><li>WLAN später einrichten: wieder mit dem Hotspot verbinden.</li>'
+:'<li>Klappt die Adresse nicht, suche im Router nach <b data-fest>'+T(G.host)+'</b> und öffne die IP-Adresse, die dort steht.</li><li>Taucht der Hotspot nach zwei Minuten wieder auf, stimmt das WLAN-Passwort nicht. Verbinde dich dann noch einmal mit ihm.</li>')+
+(w.ha&&!w.ohne?'<li>In Home Assistant unter Einstellungen, Geräte und Dienste das gefundene Gerät hinzufügen. Fragt es nach einem Schlüssel, steht er in deiner Konfiguration.</li>':'')+'</ol></div><div class="karte warn"><p>Erst alles am Tisch testen. Danach USB abziehen und nur bei gezogenem Netzstecker an die Maschine anschließen. In der Maschine nie wieder USB verwenden.</p></div>'
+};
+function zeige(s){
+schritt=s;const f=folge(),n=f.indexOf(s);
+q('.weg').innerHTML=n<0?'':f.map((_,k)=>'<i class="'+(k<=n?'da':'')+'"></i>').join('');
+haupt.innerHTML='<form>'+S[s]()+'</form>';
+if(s==='wlan'){netzliste();felder()}
+stand();scrollTo(0,0);haupt.querySelector('h1').focus();
+}
+function stand(){
+const s=q('.s');if(!s)return;
+s.textContent=G.bus?'wird mitgelesen':'noch nicht verbunden';s.style.color=G.bus?'var(--ok)':'';
+}
+function netzliste(){
+const z=q('.netze');if(!z)return;
+z.innerHTML=netze.length?netze.map((n,k)=>'<button type="button" class="wahl" data-netz="'+k+'" aria-pressed="'+(!w.andere&&n.ssid===w.ssid)+'"><span><span data-fest>'+T(n.ssid)+'</span>'+(n.lock?'':'<small>offenes Netz</small>')+'</span>'+balken(n.rssi)+'</button>').join(''):'<p>Suche nach WLAN-Netzen</p>';
+}
+function felder(){
+const z=q('.felder');if(!z)return;
+z.innerHTML=(w.andere?'<label>Name des WLANs<input name="ssid" autocapitalize="none" autocorrect="off" spellcheck="false" value="'+T(w.ssid)+'"></label>':'')+
+((w.andere||w.ssid)&&!w.offen?'<label>WLAN-Passwort<input name="psk" type="password" autocomplete="off" value="'+T(w.psk)+'"></label><label class="haken"><input type="checkbox" data-zeigen>Passwort anzeigen</label>':'');
+}
+function fehler(t){const f=q('.fehler');f.textContent=t;f.hidden=!t;return false}
+function gueltig(){
+if(schritt==='maschine'&&!w.bus)return fehler('Bitte eine Auswahl treffen.');
+if(schritt==='anschluss'){
+w.gemessen=q('[name=gemessen]').checked;
+if(!w.gemessen)return fehler('Bitte zuerst bestätigen.');
+}
+if(schritt==='wlan'){
+if(w.andere)w.ssid=q('[name=ssid]').value;
+if(!w.ssid)return fehler('Bitte ein WLAN auswählen.');
+if(bytes(w.ssid)>32)return fehler('Der Name ist zu lang.');
+w.psk=w.offen?'':q('[name=psk]').value;
+const n=bytes(w.psk);
+if(!w.offen&&(n<8||n>63)&&!(w.andere&&!n))return fehler('Das WLAN-Passwort hat 8 bis 63 Zeichen.');
+w.ohne=false;
+}
+if(schritt==='passwort'){
+const a=q('[name=pw]').value,n=bytes(a);
+if(n<8||n>63)return fehler('Bitte 8 bis 63 Zeichen eingeben.');
+if(a!==q('[name=pw2]').value)return fehler('Die Passwörter sind nicht gleich.');
+w.pw=a;
+}
+return true;
+}
+const naechster=()=>{const f=folge();zeige(f[f.indexOf(schritt)+1])};
+async function speichern(){
+const k=q('.voll');k.disabled=true;fehler('');
+const d=new URLSearchParams();
+if(!w.ohne){d.set('ssid',w.ssid);d.set('psk',w.psk)}
+if(w.pw&&G.werk)d.set('passwort',w.pw);
+if(G.neu&&G.waehlbar)d.set('protokoll',w.bus);
+try{
+if([...d].length){
+const r=await fetch('/einrichtung',{method:'POST',headers:{'X-Washery':'1'},body:d});
+if(!r.ok)throw 0;
+}
+weg=0;
+if(w.ohne)zeige('fertig');else{zeige('verbinden');warten(Date.now())}
+}catch(e){k.disabled=false;fehler('Speichern hat nicht geklappt. Bist du noch mit dem Hotspot verbunden?')}
+}
+const holen=async(u,ms)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);try{const r=await fetch(u,{signal:a.signal,cache:'no-store'});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
+async function warten(start){
+if(schritt!=='verbinden')return;
+try{const s=await holen('/einrichtung.json',4000);weg=0;G=Object.assign(G,s);if(s.verbunden)return fertig();if(s.seit>=50)return zeige('falsch')}
+catch(e){if(++weg>=4&&Date.now()-start>15000)return fertig()}
+setTimeout(()=>warten(start),2500);
+}
+function fertig(){zeige('fertig');erreichbar()}
+async function erreichbar(){
+if(schritt!=='fertig'||w.ohne)return;
+let hotspot=true;
+try{const s=await holen('/einrichtung.json',3000);if(!s.verbunden&&s.seit>=50)return zeige('falsch')}catch(e){hotspot=false}
+if(!hotspot)try{const a=new AbortController();setTimeout(()=>a.abort(),4000);await fetch(adresse()+'/',{mode:'no-cors',credentials:'omit',signal:a.signal});const d=q('.da');if(d)d.hidden=false;return}catch(e){}
+setTimeout(erreichbar,4000);
+}
+haupt.addEventListener('submit',e=>{e.preventDefault();if(schritt==='pruefen')speichern();else if(gueltig())naechster()});
+haupt.addEventListener('input',()=>{if(q('.fehler'))fehler('')});
+haupt.addEventListener('change',e=>{if('zeigen' in e.target.dataset)haupt.querySelectorAll('[name=pw],[name=pw2],[name=psk]').forEach(x=>x.type=e.target.checked?'text':'password')});
+haupt.addEventListener('click',e=>{
+const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.netz){const n=netze[d.netz];if(n.ssid!==w.ssid)w.psk='';w.ssid=n.ssid;w.offen=!n.lock;w.andere=false;netzliste();felder();fehler('');const p=q('[name=psk]');if(p)p.focus()}
+if(d.bus){if(w.bus!==d.bus)w.gemessen=false;w.bus=d.bus;fehler('');haupt.querySelectorAll('[data-bus]').forEach(x=>x.setAttribute('aria-pressed',x===b));const f=folge(),n=f.indexOf('maschine');q('.weg').innerHTML=f.map((_,k)=>'<i class="'+(k<=n?'da':'')+'"></i>').join('')}
+if(d.ha){w.ha=d.ha==='true';haupt.querySelectorAll('[data-ha]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+if(d.tu==='andere'){w.andere=true;w.offen=false;w.ssid=w.psk='';netzliste();felder();q('[name=ssid]').focus()}
+if(d.tu==='ohne'){w.ohne=true;w.ssid=w.psk='';naechster()}
+if(d.tu==='spaeter'){w.pw='';naechster()}
+if(d.tu==='nochmal')zeige('wlan');
+if(d.tu==='zurueck'){const f=folge();zeige(f[f.indexOf(schritt)-1])}
+});
+async function lesen(){
+if(['start','maschine','wlan'].includes(schritt)||!G)try{
+const neu=await holen('/einrichtung.json',5000),erst=!G;G=neu;if(erst){w.bus=G.protokoll||'';zeige('start')}else stand();
+const c=await holen('/config.json',5000),l=c.aps.filter(a=>a.ssid).sort((a,b)=>b.rssi-a.rssi);
+if(l.length&&JSON.stringify(l.map(a=>a.ssid))!==JSON.stringify(netze.map(a=>a.ssid))){const f=document.activeElement;netze=l;if(!(f&&f.dataset.netz))netzliste()}
+}catch(e){}
+setTimeout(lesen,4000);
+}
+lesen();
+</script>
+</body>
+</html>

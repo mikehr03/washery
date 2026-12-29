@@ -1,0 +1,64 @@
+# Washery: Beispiel-Automationen für Home Assistant
+#
+# Die Fertig-Meldung gibt es als Blueprint: blueprints/fertig-meldung.yaml
+#
+# Einfügen: Einstellungen > Automationen > Neue Automation > ⋮ > In YAML bearbeiten,
+# jeweils EINEN Block (ab "alias:") hineinkopieren und speichern.
+#
+# Vorher ersetzen:
+#   notify.mein_handy         dein Benachrichtigungsziel
+#   sensor.strom_ueberschuss  dein Sensor für überschüssigen Solarstrom in Watt
+#   sensor.waschmaschine_leistung  Messsteckdose der Maschine in Watt
+#   sensor.washery_...        die Entitäten deines Geräts. Home Assistant bildet sie
+#                             aus dem Gerätenamen, sie können bei dir also anders heißen.
+
+# ---------------------------------------------------------------------------
+# 1) Überwachung: Washery 10 min offline, obwohl die Maschine läuft. Ist sie aus,
+#    kann Washery stromlos sein, das ist kein Fehler.
+# ---------------------------------------------------------------------------
+alias: "Washery: Ausfall"
+description: Washery 10 min nicht erreichbar, während die Maschine läuft. Meldung aufs Handy.
+mode: single
+triggers:
+  - trigger: template
+    value_template: >-
+      {{ is_state('sensor.washery_laufzeit', 'unavailable')
+         and states('sensor.waschmaschine_leistung') | float(0) > 5 }}
+    for: "00:10:00"
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.mein_handy
+    data:
+      title: "Washery"
+      message: Seit 10 Minuten nicht erreichbar.
+
+---
+# ---------------------------------------------------------------------------
+# 2) Fernstart bei Solarstrom. NUR mit der Option Fernstart (docs/remote-start.md),
+#    noch an keiner Maschine getestet. An der Maschine vorher eine späte Startzeit
+#    einstellen. Kommt genug Strom, startet sie früher, sonst zur eingestellten Zeit.
+#    Nur tagsüber und nur, wenn jemand zu Hause ist (Zone anpassen).
+# ---------------------------------------------------------------------------
+alias: "Washery: Mit Solarstrom starten"
+description: Zieht die an der Maschine eingestellte Startzeit vor, wenn 10 min genug Solarstrom da ist.
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.strom_ueberschuss
+    above: 1500
+    for: "00:10:00"
+conditions:
+  - condition: state
+    entity_id: sensor.washery_zustand
+    state: "Startzeitvorwahl"
+  - condition: numeric_state
+    entity_id: zone.home
+    above: 0
+  - condition: time
+    after: "08:00:00"
+    before: "18:00:00"
+actions:
+  - action: button.press
+    target:
+      entity_id: button.washery_jetzt_starten

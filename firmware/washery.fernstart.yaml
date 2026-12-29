@@ -1,0 +1,171 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Mike Ehrenberg
+#
+# VERSUCH: Washery mit Fernstart. Braucht die Zusatzschaltung aus docs/remote-start.md
+# und ist noch an keiner Maschine getestet. Ohne diese Datei liest Washery nur mit.
+#
+# Gestartet wird nur, wenn an der Maschine eine Startzeit eingestellt ist und läuft.
+# Wer das am Gerät einstellt, hat beladen und die Tür geschlossen und gibt damit genau
+# diese eine Ladung frei. Fällt Washery aus, startet die Maschine zur eigenen Zeit.
+#
+# Diese Datei neben washery.yaml legen und als Gerät verwenden.
+substitutions:
+  sende_pin: GPIO9  # D9, beim Booten hochohmig
+  # Nachrichten des eigenen Bedienfelds, die aus der Startzeitvorwahl sofort starten,
+  # durch Strichpunkt getrennt und nur der Datenteil (ohne C9 21 2A <Länge> und
+  # Prüfsumme). Leer = gesperrt. Erst selbst aufnehmen, siehe docs/remote-start.md.
+  start_nachrichten: ""
+  # Gibt es nur für MACS. Die Leitung wird hier nie umgestellt, sonst läge der
+  # Sendepin auf dem falschen Ruhepegel.
+  protokoll: "macs"
+  bus_umschalten: "false"
+
+packages:
+  washery: !include washery.yaml
+
+uart:
+  id: macs
+  tx_pin:
+    number: ${sende_pin}
+    inverted: true
+
+globals:
+  # 0 = nichts zu tun, 1 = wartet auf freie Leitung, 2 = wartet auf Antwort,
+  # 3 = wartet auf "Läuft"
+  - id: sende_schritt
+    type: int
+    initial_value: "0"
+  - id: sende_nr
+    type: int
+    initial_value: "0"
+  - id: sende_versuche
+    type: int
+    initial_value: "0"
+  - id: sende_ms
+    type: uint32_t
+    initial_value: "0"
+
+button:
+  - platform: template
+    name: Jetzt starten
+    icon: mdi:play-circle-outline
+    on_press:
+      - lambda: |-
+          if (id(sende_schritt) != 0) return;
+          id(sende_nr) = 0;
+          id(sende_versuche) = 0;
+          id(sende_ms) = millis();
+          id(sende_schritt) = 1;
+
+# Hier nicht wählbar, siehe bus_umschalten.
+select:
+  - id: !extend protokoll_auswahl
+    internal: true
+
+text_sensor:
+  - platform: template
+    id: fernstart
+    name: Fernstart
+    icon: mdi:remote
+    entity_category: diagnostic
+    update_interval: never
+
+interval:
+  - interval: 25ms
+    then:
+      - lambda: |-
+          // Erlaubt sind nur Programmeinstellungen (50), Start (51 00 60) und Pause
+          // (51 00 62) vom Bedienfeld (2A) an die Hauptplatine (21). Steht etwas
+          // anderes in der Liste, bleibt alles gesperrt.
+          static bool erlaubt = true;
+          static const std::vector<std::vector<uint8_t>> folge = [&]() {
+            std::vector<std::vector<uint8_t>> l;
+            const std::string s = "${start_nachrichten};";
+            for (size_t ab = 0, bis; (bis = s.find(';', ab)) != std::string::npos; ab = bis + 1) {
+              std::vector<uint8_t> n;
+              std::string hex;
+              for (char c : s.substr(ab, bis - ab) + " ") {
+                if (std::isxdigit((unsigned char) c)) { hex += c; continue; }
+                if (c != ' ' || hex.size() > 2) erlaubt = false;
+                if (!hex.empty()) n.push_back(std::strtoul(hex.c_str(), nullptr, 16));
+                hex.clear();
+              }
+              if (n.empty()) continue;
+              const bool start = n.size() >= 3 && n.size() <= 8 && n[0] == 0x51 && n[1] == 0x00 && (n[2] == 0x60 || n[2] == 0x62);
+              const bool programm = n.size() >= 13 && n.size() <= 16 && n[0] == 0x50;
+              if (!start && !programm) erlaubt = false;
+              std::vector<uint8_t> r{0xC9, 0x21, 0x2A, (uint8_t) n.size()};
+              r.insert(r.end(), n.begin(), n.end());
+              uint8_t x = 0;
+              for (uint8_t b : r) x ^= b;
+              r.push_back(x);
+              l.push_back(r);
+            }
+            return l;
+          }();
+          auto melde = [](const char *t) {
+            if (!id(fernstart).has_state() || id(fernstart).state != t) id(fernstart).publish_state(t);
+          };
+          auto ende = [&](const char *t) {
+            id(sende_schritt) = 0;
+            melde(t);
+          };
+          const char *sperre = folge.empty() ? "Gesperrt: Startbefehl noch nicht aufgenommen"
+                               : !erlaubt    ? "Gesperrt: Startbefehl nicht erlaubt"
+                               : id(protokoll) != "macs"
+                                             ? "Gesperrt: nur für AEG/Electrolux (MACS)"
+                                             : nullptr;
+          if (id(sende_schritt) == 0) {
+            if (sperre != nullptr) melde(sperre);
+            else if (!id(fernstart).has_state()) melde("Bereit");
+            return;
+          }
+          if (sperre != nullptr) return ende(sperre);
+          const uint32_t seit = millis() - id(sende_ms);
+
+          if (id(sende_schritt) == 1) {
+            const bool erste = id(sende_nr) == 0;
+            // Erst senden, wenn die Maschine nachweislich dieses Protokoll spricht.
+            if (!id(bestaetigt)) return ende("Nicht gesendet: Maschine noch nicht erkannt");
+            // Der Zustand muss frisch sein: Die Maschine meldet sich alle paar Sekunden.
+            if (erste && (id(zustand).state != "Startzeitvorwahl" || id(letzter_rahmen) == 0 ||
+                          millis() - id(letzter_rahmen) > 10000))
+              return ende("Nicht gesendet: erst an der Maschine eine Startzeit einstellen");
+            if (!id(tuer_offen).has_state() || id(tuer_offen).state ||
+                (id(fehler).has_state() && id(fehler).state != "Keiner"))
+              return ende(erste ? "Nicht gesendet: Tür offen oder Fehler" : "Nicht gestartet, bitte an der Maschine nachsehen");
+            if (seit > 5000)
+              return ende(erste ? "Nicht gesendet: Leitung ist belegt" : "Nicht gestartet, bitte an der Maschine nachsehen");
+            // Nur in eine Pause von 50 ms hinein senden, zwischen Nachrichten etwas länger warten.
+            if (id(macs).available() || millis() - id(empfang_ms) < 50 || seit < (erste && id(sende_versuche) == 0 ? 0 : 400)) return;
+            melde("Wird gesendet");
+            id(zuletzt).clear();
+            id(macs).write_array(folge[id(sende_nr)].data(), folge[id(sende_nr)].size());
+            id(sende_ms) = millis();
+            id(sende_schritt) = 2;
+          } else if (id(sende_schritt) == 2) {
+            // Die Leitung ist gemeinsam: Zuerst kommt die eigene Nachricht zurück, dann
+            // die Antwort 98 <Prüfsumme>.
+            if (seit < 150) return;
+            const auto &gesendet = folge[id(sende_nr)];
+            const auto &da = id(zuletzt);
+            const size_t n = gesendet.size();
+            if (da.size() < n || !std::equal(gesendet.begin(), gesendet.end(), da.begin())) {
+              // Gestört oder jemand anderes hat gleichzeitig gesendet
+              if (++id(sende_versuche) >= 3) return ende("Keine Antwort, bitte an der Maschine nachsehen");
+              id(sende_ms) = millis();
+              id(sende_schritt) = 1;
+              return;
+            }
+            // Ohne Antwort nicht wiederholen, der Befehl kann trotzdem angekommen sein.
+            if (da.size() < n + 2 || da[n] != 0x98 || da[n + 1] != gesendet.back())
+              return ende("Keine Antwort, bitte an der Maschine nachsehen");
+            id(sende_versuche) = 0;
+            id(sende_ms) = millis();
+            id(sende_nr)++;
+            id(sende_schritt) = id(sende_nr) < (int) folge.size() ? 1 : 3;
+          } else if (id(zustand).state == "Läuft") {
+            ende("Gestartet");
+          } else if (seit > 20000) {
+            ende("Nicht gestartet, bitte an der Maschine nachsehen");
+          }

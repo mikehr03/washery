@@ -1,0 +1,55 @@
+blueprint:
+  name: "Washery: Zustand mit Aus"
+  description: >-
+    Ein Sensor für den Zustand der Waschmaschine, der "Aus" statt "nicht verfügbar" zeigt,
+    wenn Washery mit der Maschine ausgeht. Mit Messsteckdose zeigt er "Nicht erreichbar",
+    falls Washery fehlt, obwohl die Maschine Strom verbraucht. Das kann auch nach dem
+    Einschalten kurz erscheinen, bis Washery im WLAN ist. Ist Washery da, hat aber noch
+    nichts gelesen, steht dort "Warte auf Daten".
+  domain: template
+  homeassistant:
+    min_version: "2024.12.0"
+  input:
+    zustand:
+      name: Zustand
+      description: Die Entität "Zustand" deines Washery.
+      selector:
+        entity:
+          filter:
+            - integration: esphome
+              domain: sensor
+    leistung:
+      name: Leistung (optional)
+      description: >-
+        Messsteckdose der Maschine in Watt. Ohne sie heißt jeder Ausfall "Aus".
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: power
+    schwelle:
+      name: Schwelle
+      description: Muss über dem Verbrauch der ausgeschalteten Maschine liegen.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 50
+          step: 0.5
+          unit_of_measurement: W
+
+variables:
+  zustand: !input zustand
+  leistung: !input leistung
+  schwelle: !input schwelle
+
+sensor:
+  icon: mdi:washing-machine
+  state: >-
+    {% set z = states(zustand) %}
+    {% set watt = states(leistung) | float(0) if leistung else 0 %}
+    {% if z in ['unknown', ''] %}Warte auf Daten
+    {% elif z != 'unavailable' %}{{ z }}
+    {% elif watt > schwelle | float(5) %}Nicht erreichbar
+    {% else %}Aus{% endif %}

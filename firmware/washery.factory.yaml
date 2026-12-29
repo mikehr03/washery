@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Mike Ehrenberg
+#
+# Fertige Firmware für den Web-Flasher und die .bin-Dateien im Release.
+# Wer Washery selbst über den ESPHome Builder installiert, nimmt washery.yaml.
+#
+# Diese Datei ist für alle Geräte gleich und enthält deshalb keine eigenen
+# Schlüssel. Unterschiede zu washery.yaml:
+# - Name mit den letzten Stellen der MAC-Adresse, z. B. washery-a1b2c3
+# - Den Schlüssel für Home Assistant vergibt Home Assistant beim Hinzufügen,
+#   jedes Gerät bekommt einen eigenen.
+# - Kein Hersteller voreingestellt, die Einrichtung fragt danach.
+# - Updates per WLAN laufen über die Webseite (System, Firmware-Update) statt über
+#   ESPHome. In der Maschine darf nie USB angeschlossen werden. Das Gerät nimmt sie
+#   nur mit Anmeldung an und erst, wenn ein eigenes Web-Passwort gesetzt ist.
+substitutions:
+  version: "0.0.0"  # setzt der Release-Ablauf
+  protokoll: ""
+
+packages:
+  washery: !include washery.yaml
+
+esphome:
+  name_add_mac_suffix: true
+  project:
+    name: "mikehr03.washery"
+    version: ${version}
+
+api:
+  encryption:
+    key: !remove
+
+ota:
+  - id: !remove ota_esphome
+  - platform: web_server
+
+web_server:
+  ota: !remove

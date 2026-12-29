@@ -1,0 +1,25 @@
+# Washery: Zustand der Waschmaschine, der "Aus" zeigt, wenn Washery keinen Strom hat
+#
+# Manche Maschinen versorgen den Busanschluss nur, solange sie eingeschaltet sind.
+# Dann ist Washery bei ausgeschalteter Maschine nicht erreichbar.
+# Als Blueprint mit einstellbarer Schwelle: blueprints/zustand.yaml. Diese Datei ist dieselbe
+# Vorlage ohne Blueprint. Ihr "state" passt auch in einen Template-Helfer in der Oberfläche.
+#
+# Mit Messsteckdose unterscheidet der Sensor "Aus" von "Nicht erreichbar". Ohne sie die
+# Zeile mit "leistung" durch {% set leistung = 0 %} ersetzen, dann heißt beides "Aus".
+#
+# Einfügen: in configuration.yaml unter "template:", danach Template-Entitäten neu laden.
+# Anpassen: sensor.washery_zustand und sensor.waschmaschine_leistung (Watt).
+# 5 W ist ein Richtwert, er muss über dem Verbrauch der ausgeschalteten Maschine liegen.
+template:
+  - sensor:
+      - name: "Waschmaschine"
+        unique_id: washery_zustand_mit_aus
+        icon: mdi:washing-machine
+        state: >-
+          {% set z = states('sensor.washery_zustand') %}
+          {% set leistung = states('sensor.waschmaschine_leistung') | float(0) %}
+          {% if z in ['unknown', ''] %}Warte auf Daten
+          {% elif z != 'unavailable' %}{{ z }}
+          {% elif leistung > 5 %}Nicht erreichbar
+          {% else %}Aus{% endif %}
