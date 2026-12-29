@@ -2,7 +2,9 @@ blueprint:
   name: "Washery: Fertig-Meldung"
   description: >-
     Meldet sich, wenn die Wäsche fertig ist, und erinnert auf Wunsch, solange die
-    Tür noch zu ist. Meldet auf Wunsch auch Fehlercodes der Maschine.
+    Tür noch zu ist. Geht Washery vorher mit der Maschine aus, entfällt die Erinnerung,
+    weil es das Öffnen der Tür dann nicht sieht. Meldet auf Wunsch auch Fehlercodes
+    der Maschine.
   domain: automation
   homeassistant:
     min_version: "2024.10.0"
@@ -110,11 +112,19 @@ actions:
           - trigger: state
             entity_id: !input tuer
             to: "on"
+          # Ohne Strom sieht Washery die Tür nicht: lieber keine als eine falsche Erinnerung
+          - trigger: state
+            entity_id: !input tuer
+            to: unavailable
+            for: "00:01:00"
         timeout:
           minutes: !input erinnern
         continue_on_timeout: true
       - condition: template
         value_template: "{{ wait.trigger is none }}"
+      - condition: state
+        entity_id: !input tuer
+        state: "off"
       - action: notify.send_message
         target:
           entity_id: !input ziel

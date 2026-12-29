@@ -83,5 +83,10 @@ for datei in dateien():
     if datei.suffix == ".yaml" and datei.name != "washery.fernstart.yaml" and re.search(r"^\s*tx_pin:|uart\.write|\bwrite_(byte|array|str)\(", datei.read_text(), re.M):
         fehler.append(f"{datei.relative_to(ROOT)}: sendet auf den Bus")
 
+# Die Webseite zeigt die Version aus washery.yaml an.
+neueste = re.search(r"^## (\S+)", (ROOT / "CHANGELOG.md").read_text(), re.M).group(1)
+if not re.search(rf'^  version: "{re.escape(neueste)}"', (ROOT / "firmware/washery.yaml").read_text(), re.M):
+    fehler.append(f"firmware/washery.yaml: version ist nicht {neueste} wie im CHANGELOG")
+
 print("\n".join(fehler) or "Alles in Ordnung.")
 sys.exit(bool(fehler))

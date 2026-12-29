@@ -40,7 +40,7 @@
       b('Bus verbunden', !stumm);
       s('Bus gültige Nachrichten je Minute', stumm ? 0 : 58 + sek % 7); s('Bus Bytes je Minute', fall === 'still' ? 0 : stumm ? 412 : 690 + (sek * 13) % 60);
       s('WLAN-Signal', -52 - sek % 4, 'dBm'); s('Laufzeit', 93780 + Math.floor(sek / 60) * 60, 's'); s('Freier Arbeitsspeicher', 171, 'kB');
-      t('ESPHome Version', '2026.12.2'); t('IP-Adresse', '192.0.2.10'); t('WLAN', 'Beispielnetz');
+      t('Washery Version', '0.9.0'); t('ESPHome Version', '2026.12.2'); t('IP-Adresse', '192.0.2.10'); t('WLAN', 'Beispielnetz');
       this.wert('button', 'Neustart', ''); this.wert('button', 'Safe Mode', ''); this.wert('button', 'Web-Passwort zurücksetzen', ''); this.wert('button', 'Jetzt starten', '');
       t('Fernstart', 'Bereit'); t('Gerätestatus', 'OK'); t('Letzter Neustart', 'Strom eingeschaltet'); this.wert('text', 'Web-Passwort', ''); this.wert('text', 'Programmnamen', namen); this.wert('switch', 'Bluetooth-Proxy', proxy, '');
       this.wert('select', 'Busprotokoll', bosch ? 'Bosch/Siemens (D-Bus)' : fall === 'wahl' ? 'Noch nicht gewählt' : 'AEG/Electrolux (MACS)');

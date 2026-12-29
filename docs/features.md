@@ -31,6 +31,9 @@ The machine only sends numbers, and they differ from model to model.
 2. Enter the names next to them and tap "Save to device". They then apply everywhere, including Home Assistant, and survive
    restarts and updates. There is room for about 250 characters in total.
 
+In Home Assistant you can also write them into the entity "Programmnamen", as `1=Name;2=Name`. If the format is wrong, the
+old names stay and the "Device status" says so.
+
 The numbers of the AEG L6FB4047EP are listed under [tested machines](tested-machines.md#programme-numbers).
 
 ## Web interface
@@ -52,6 +55,8 @@ The page comes entirely from the device and loads nothing from the internet.
 - **Economical:** the device only sends live data while the page is open and visible.
 - **Preview without a device:** [web interface](demo/index.html) and [setup](demo/einrichtung.html) with made-up values.
   GitHub only shows the source there, so download the files and open them in a browser.
+- **Raw data in Home Assistant:** the entities "Zustand Rohdaten" and "Einstellungen Rohdaten" are disabled by default,
+  because they change every few seconds during a wash.
 - **Customising:** the sources are `firmware/web/index.html` and `firmware/web/einrichtung.html`, the English texts are in
   `EN` and `MUSTER` in each file. Afterwards run `python3 firmware/web/einbauen.py`. Icons: Material Design Icons
   (Apache 2.0).

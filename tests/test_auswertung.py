@@ -169,6 +169,7 @@ umstellen = re.sub(r"static const uint32_t BAUD.*?flush_input\(\);", "", skript(
 setzen = skript("protokoll_setzen").replace("${bus_umschalten}", "true").replace("id(protokoll_auswahl).update();", "").replace("id(buserkennung).update();", "")
 code += "struct Umstellen { void execute(int neu) {\n" + umstellen + "\n} } um_, *bus_einstellen_z = &um_;\n"
 code += "void protokoll_setzen(std::string neu) {\n" + setzen + "\n}\n"
+code += "bool nf_, *namen_falsch_z = &nf_;\nvoid namen_speichern(std::string neu) {\n" + skript("namen_speichern").replace("id(programmnamen_text).update();", "") + "\n}\n"
 code += "void schritt() {\n" + lambda_ + "\n}\nint main() {\n"
 # Auf der Webseite gespeicherte Namen haben Vorrang (am Ende geprüft)
 for name, daten, _ in FAELLE:
@@ -244,7 +245,23 @@ with tempfile.TemporaryDirectory() as ordner:
     ausgabe = ausfuehren(ordner, "t", code).splitlines()
     gesendet = [ausfuehren(ordner, f"s{i}", sender_code(*fall[1:4])) for i, fall in enumerate(SENDEN)]
 
+# Programmnamen: (gesendet, danach gespeichert, abgelehnt)
+NAMEN = [
+    ("1=Baumwolle;2=Eco 40-60", "1=Baumwolle;2=Eco 40-60", 0),
+    (" 01 = Baumwolle ; 2=Wolle / Seide; ", "1=Baumwolle;2=Wolle / Seide", 0),
+    ("0=Aus;14=20 Minuten - 3KG", "0=Aus;14=20 Minuten - 3KG", 0),
+    ("", "", 0),
+    ("Baumwolle", "alt", 1), ("1=Baumwolle;Eco", "alt", 1), ("1=", "alt", 1), ("=Eco", "alt", 1), ("eins=Eco", "alt", 1), ("1000=Eco", "alt", 1),
+]
+namen_code = kopf + "int main() {\n" + "".join(f'  pn_ = "alt"; namen_speichern("{n}"); printf("%s\\x1f%d\\n", pn_.c_str(), nf_);\n' for n, _, _ in NAMEN) + "}\n"
+with tempfile.TemporaryDirectory() as ordner:
+    gespeichert = ausfuehren(ordner, "n", namen_code).splitlines()
+
 fehler = 0
+for (n, soll, abgelehnt), zeile in zip(NAMEN, gespeichert, strict=True):
+    gut = zeile == f"{soll}\x1f{abgelehnt}"
+    fehler += not gut
+    print("ok    " if gut else "FEHLER", f'Programmnamen "{n}"', "" if gut else zeile)
 for (name, _, soll), zeile in zip(FAELLE, ausgabe, strict=True):
     ist = dict(zip(TEXT + ZAHL + GANZ + JA_NEIN, zeile.split("\x1f")))
     falsch = {k: (ist[k], v) for k, v in soll.items() if ist[k] != str(v)}
